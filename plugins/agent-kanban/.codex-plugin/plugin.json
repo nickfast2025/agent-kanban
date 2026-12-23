@@ -1,0 +1,22 @@
+{
+  "name": "agent-kanban",
+  "version": "0.13.2",
+  "description": "按聊天窗口或跨窗口主题整理进度，查看话题脉络、换挡建议和 Token 用量。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Agent Kanban · AI 任务看板",
+    "shortDescription": "串起话题脉络，看懂下一次该升档、降档还是平档",
+    "longDescription": "默认打开离线演示。本机版可从 Codex 最近对话加入完整窗口，或手动将多条对话中的片段归入同一主题。卡片根据结果和反馈提供换挡建议。Token 管家可按对话和主题复盘。不会自动更改模型。",
+    "category": "Productivity",
+    "capabilities": [
+      "Interactive",
+      "Write",
+      "Read"
+    ],
+    "defaultPrompt": [
+      "打开 Agent Kanban 的模拟数据演示。",
+      "打开本机任务看板，按主题查看进度。",
+      "复盘我这条对话的逐轮 Token 用量。"
+    ]
+  }
+}

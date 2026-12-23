@@ -1,0 +1,55 @@
+import base64
+import json
+from pathlib import Path
+import re
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "examples"))
+import build_demo
+
+
+class OfflineDemoTest(unittest.TestCase):
+    def test_distributed_page_contains_only_expected_fixture(self):
+        page=(ROOT / "demo.html").read_text(encoding="utf-8")
+        encoded=re.search(r"atob\('([A-Za-z0-9+/=]+)'\)",page).group(1)
+        actual=json.loads(base64.b64decode(encoded))
+        self.assertEqual(actual,json.loads(json.dumps(build_demo.sample())))
+        self.assertIn("connect-src 'none'",page)
+        for operation in ("fetch(", "file:///", "codex://", "window.openai", "sessionStorage",
+                          "localStorage", 'type="file"', "XMLHttpRequest", ".arrayBuffer()", "./action"):
+            self.assertNotIn(operation,page)
+        self.assertTrue(all(id.startswith("sample-") for id in actual["reports"]))
+
+    def test_topic_details_keep_timeline_without_duplicate_sources_or_handoff(self):
+        page=(ROOT / "demo.html").read_text(encoding="utf-8")
+        for removed in ("移除关联", "准备换窗口继续", "复制交接摘要", "topic-copy", "topic-remove"):
+            self.assertNotIn(removed,page)
+        for keep in ("查看原文", "微调", "主题用量", "自动换挡建议"):
+            self.assertIn(keep,page)
+
+    def test_lanes_respect_browser_theme(self):
+        page=(ROOT / "demo.html").read_text(encoding="utf-8")
+        self.assertNotIn("color-scheme:only dark",page)
+        self.assertNotIn("color-scheme:only light",page)
+
+    def test_demo_conversations_and_totals(self):
+        data=build_demo.sample()
+        self.assertEqual(len(data["reports"]),6)
+        self.assertEqual(len(data["topics"]),4)
+        self.assertEqual(sum(t["turns"] for t in data["reports"].values()),17)
+        self.assertEqual(sum(t["usage"]["total_tokens"] for t in data["reports"].values()),160880)
+        topic=data["topics"][0]
+        self.assertEqual(len({part["thread"] for part in topic["parts"]}),2)
+        touched={(p["thread"],i) for p in topic["parts"] for i in p["indexes"]}
+        self.assertEqual(sum(data["reports"][k]["timeline"][i-1]["total_tokens"] for k,i in touched),43781)
+
+    def test_standalone_records_are_consistent(self):
+        payload=json.loads((ROOT/"examples/sample-data.json").read_text(encoding="utf-8"))
+        self.assertTrue(payload["demo"])
+        for r in payload["conversations"]:
+            self.assertEqual(r["usage"]["total_tokens"],sum(t["total_tokens"] for t in r["turns"]))
+            for t in r["turns"]:
+                self.assertLessEqual(t["cached_input_tokens"],t["input_tokens"])
+                self.assertEqual(t["input_tokens"]+t["output_tokens"],t["total_tokens"])

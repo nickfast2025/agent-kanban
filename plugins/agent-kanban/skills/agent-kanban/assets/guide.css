@@ -1,0 +1,22 @@
+#ah-workbench-02 .ah-help{display:flex;align-items:center;gap:4px;margin-left:auto}
+#ah-workbench-02 .ah-help button{display:flex;align-items:center;gap:6px;white-space:nowrap;color:var(--ah-sub);padding:7px 9px;border-radius:9px;font-size:13px}
+#ah-workbench-02 .ah-help button svg{color:var(--ah-forest);height:16px;width:16px}
+#ah-workbench-02 .ah-help button:hover,#ah-workbench-02 .ah-guide button[aria-pressed=true]{background:var(--ah-pale);color:var(--ah-forest)}
+#ah-workbench-02 .ah-help+.ah-local{margin-left:6px}
+#ah-workbench-02 .ah-guide{line-height:1.6}
+#ah-workbench-02 .ah-guide h3{font-size:15px;margin:14px 0 3px}
+#ah-workbench-02 .ah-guide p{margin:7px 0 12px;color:var(--ah-sub);font-size:13px}
+#ah-workbench-02 .ah-guide summary{cursor:pointer;color:var(--ah-forest);font-size:13px;width:fit-content}
+#ah-workbench-02 .ah-guide .guide-example{color:var(--ah-forest);font-size:13px;margin:8px 0}
+#ah-workbench-02 .ah-guide .guide-options{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+#ah-workbench-02 .ah-guide .story-list{margin:10px 0 16px}
+#ah-workbench-02 .ah-guide button[aria-pressed=true]{border-color:var(--ah-forest)}
+#ah-workbench-02 .ah-guide button[hidden]{display:none}
+#ah-workbench-02 .ah-guide [data-help=copy]{background:var(--ah-forest);color:var(--ah-paper)}
+#ah-workbench-02 .ah-guide [role=status]{font-size:13px;color:var(--ah-forest)}
+#ah-workbench-02 .ah-guide [data-draft]{min-height:165px}
+@container(max-width:660px){
+ #ah-workbench-02 .ah-help{order:3;flex:1 0 100%;gap:14px}
+ #ah-workbench-02 .ah-help button{padding:4px 0}
+ #ah-workbench-02 .ah-help+.ah-local{margin-left:auto}
+}

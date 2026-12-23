@@ -1,0 +1,42 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -c \"import os,sys;sys.path.insert(0,os.path.join(os.environ['PLUGIN_ROOT'],'skills','agent-kanban','scripts'));import task_intent;task_intent.hook()\"",
+            "commandWindows": "python -I -B -c \"import os,sys;sys.path.insert(0,os.path.join(os.environ['PLUGIN_ROOT'],'skills','agent-kanban','scripts'));import task_intent;task_intent.hook()\"",
+            "timeout": 3
+          }
+        ]
+      }
+    ],
+    "PostModelRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -c \"import os,runpy,sys;d=os.path.join(os.environ['PLUGIN_ROOT'],'skills','agent-kanban','scripts');sys.path.insert(0,d);sys.argv=['metrics.py','hook'];runpy.run_path(os.path.join(d,'metrics.py'),run_name='__main__')\"",
+            "commandWindows": "python -I -B -c \"import os,runpy,sys;d=os.path.join(os.environ['PLUGIN_ROOT'],'skills','agent-kanban','scripts');sys.path.insert(0,d);sys.argv=['metrics.py','hook'];runpy.run_path(os.path.join(d,'metrics.py'),run_name='__main__')\"",
+            "async": true,
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B -c \"import os,sys;sys.path.insert(0,os.path.join(os.environ['PLUGIN_ROOT'],'skills','agent-kanban','scripts'));import autosave;autosave.hook()\"",
+            "commandWindows": "python -I -B -c \"import os,sys;sys.path.insert(0,os.path.join(os.environ['PLUGIN_ROOT'],'skills','agent-kanban','scripts'));import autosave;autosave.hook()\"",
+            "async": true,
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

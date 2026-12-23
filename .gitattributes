@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+demo.html linguist-generated=true
+examples/sample-data.json linguist-generated=true

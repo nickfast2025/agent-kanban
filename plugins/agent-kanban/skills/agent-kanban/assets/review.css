@@ -1,0 +1,25 @@
+#ah-workbench-02 .rv-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 18px}
+#ah-workbench-02 .rv-tabs button{font-size:14px;border:1px solid var(--ah-edge);border-radius:22px;padding:7px 16px}
+#ah-workbench-02 .rv-tabs button[aria-pressed=true]{color:var(--ah-forest);background:var(--ah-pale);border-color:var(--ah-forest);font-weight:650}
+#ah-workbench-02 .rv-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+#ah-workbench-02 .rv-picker{margin-bottom:16px}
+#ah-workbench-02 .rv-row{display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto 16px;gap:16px;text-align:left;width:100%;border-top:1px solid var(--ah-edge);padding:15px 4px}
+#ah-workbench-02 .rv-row .ah-small{display:block;margin-top:3px}
+#ah-workbench-02 .rv-row b{font-weight:570;display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+#ah-workbench-02 .rv-row strong,#ah-workbench-02 .rv-number{font-size:16px;font-weight:620;font-variant-numeric:tabular-nums}
+#ah-workbench-02 .rv-row svg,#ah-workbench-02 .rv-row:hover b{color:var(--ah-forest)}
+#ah-workbench-02 .rv-mini,#ah-workbench-02 .tm-body .ah-card details{margin-top:12px}
+#ah-workbench-02 .rv-topic .ah-small{display:block;padding-top:3px}
+#ah-workbench-02 .rv-mini summary,#ah-workbench-02 .tm-body .ah-card summary{color:var(--ah-forest);cursor:pointer;font-size:13px}
+#ah-workbench-02 .ah-usagegrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#ah-workbench-02 .ah-usagegrid strong{overflow-wrap:anywhere;font-size:clamp(14px,2.4cqw,20px)}
+#ah-workbench-02 .tm-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+@container(max-width:550px){
+ #ah-workbench-02 .ah-usagegrid{grid-template-columns:1fr}
+ #ah-workbench-02 .ah-usagegrid>div{display:flex;justify-content:space-between;gap:6px}
+ #ah-workbench-02 .rv-row{grid-template-columns:minmax(0,1fr) 18px;gap:5px}
+ #ah-workbench-02 .rv-row svg{grid-column:2;grid-row:1/span 2}
+ #ah-workbench-02 .rv-row strong{font-size:14px}
+ #ah-workbench-02 .tm-nav{display:flex;flex-wrap:wrap}
+ #ah-workbench-02 .tm-nav button{flex:1 1 75px}
+}

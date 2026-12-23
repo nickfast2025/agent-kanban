@@ -1,0 +1,45 @@
+#ah-workbench-02 .lib-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:4px 0 16px}
+#ah-workbench-02 .lib-switch:has([data-value=all]){grid-template-columns:auto repeat(2,minmax(0,1fr))}
+#ah-workbench-02 .lib-switch button{border:1px solid var(--ah-edge);border-radius:12px;padding:10px 14px;text-align:left;background:var(--ah-trim)}
+#ah-workbench-02 .lib-switch b,#ah-workbench-02 .lib-head,#ah-workbench-02 .lib-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px}
+#ah-workbench-02 .lib-switch button[aria-pressed=true]{color:var(--ah-forest);background:var(--ah-pale);border-color:var(--ah-forest)}
+#ah-workbench-02 .lib-switch button:hover{border-color:var(--ah-forest)}
+#ah-workbench-02 .lib-switch small{display:block;color:var(--ah-sub);font-size:12px;margin-top:4px;line-height:1.6}
+#ah-workbench-02 .lib-switch b span{font-size:12px;font-weight:500}
+/* Both lanes follow the host color scheme. Icons and labels remain distinct. */
+#ah-workbench-02 [data-lane=chat]{
+ --ah-paper:light-dark(#f4f6fa,#24282f);--ah-trim:light-dark(#e9eef5,#2c323d);
+ --ah-edge:light-dark(#d8e0eb,#3b4350);--lane-label:light-dark(#415f87,#afc3e7);
+ --lane-icon:light-dark(#e1e9f6,#323f54)
+}
+#ah-workbench-02 [data-lane=topic]{
+ --ah-paper:light-dark(#eff6f3,#202d2b);--ah-trim:light-dark(#e2f0eb,#293a37);
+ --ah-edge:light-dark(#cfdfd9,#364a45);--lane-label:light-dark(#266554,#8dd3bd);
+ --lane-icon:light-dark(#d8ece4,#2b4840)
+}
+#ah-workbench-02 [data-lane=chat],#ah-workbench-02 [data-lane=topic]{
+ --ah-ink:light-dark(#26363c,#e1e7e8);--ah-sub:light-dark(#506266,#b3c1c1);
+ color:var(--ah-ink);background:var(--ah-paper);border-radius:14px;overflow-wrap:anywhere
+}
+#ah-workbench-02 [data-lane] .ah-mark{color:var(--lane-label);background:var(--lane-icon)}
+#ah-workbench-02 .lib-kind{color:var(--lane-label,var(--ah-sub));font-size:12px;margin-bottom:5px;font-weight:550}
+#ah-workbench-02 .ew[data-lane=topic] .ew-card{background:var(--ah-paper)}
+#ah-workbench-02 .lib-results{display:grid;gap:9px}
+#ah-workbench-02 .lib-head{margin:14px 0 10px;gap:10px}
+#ah-workbench-02 .lib-head button{margin-left:auto}
+#ah-workbench-02 .lib-head h3{margin:0}
+#ah-workbench-02 .lib-results .ah-subrow{border:1px solid var(--ah-edge);padding:14px 16px;gap:12px}
+#ah-workbench-02 .lib-results .ah-fill{flex-basis:235px}
+#ah-workbench-02 .lib-actions .ah-action{min-height:32px;padding:6px 10px}
+#ah-workbench-02 .tm-missing{margin-top:10px;max-height:210px;overflow:auto}
+#ah-workbench-02 .tm-missing summary{cursor:pointer;color:var(--ah-forest)}
+#ah-workbench-02 .tm-breakdown{margin-top:16px;padding-top:16px;border-top:1px solid var(--ah-edge)}
+#ah-workbench-02 .tm-breakdown .ah-usagegrid strong{font-size:clamp(14px,2.5cqw,19px);overflow-wrap:anywhere}
+@container(max-width:580px){
+ #ah-workbench-02 .lib-switch,#ah-workbench-02 .lib-switch:has([data-value=all]){grid-template-columns:1fr}
+ #ah-workbench-02 .lib-switch button{padding:9px 12px;display:flex;align-items:center;gap:10px}
+ #ah-workbench-02 .lib-switch b{flex:none;gap:4px;font-size:13px}
+ #ah-workbench-02 .lib-switch small{margin:0}
+ #ah-workbench-02 .lib-results .ah-subrow{padding:12px}
+ #ah-workbench-02 .lib-actions .ah-action{flex:auto}
+}
