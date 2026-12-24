@@ -1,4 +1,4 @@
-"""Build the public demo from three known artifacts, without copying the workspace."""
+"""Package the public demo and license from an explicit list of files."""
 from pathlib import Path
 import zipfile
 from build_demo import BASE, HERE, build
@@ -12,7 +12,7 @@ def package():
     target.mkdir(parents=True,exist_ok=True)
     if target.is_symlink() or target.resolve().parent != outdir.resolve():
         raise ValueError("Unexpected demo output location")
-    files = (BASE / "demo.html", HERE / "sample-data.json", HERE / "README.md")
+    files = (BASE / "demo.html", HERE / "sample-data.json", HERE / "README.md", BASE / "LICENSE")
     archive = target.parent / (target.name + ".zip")
     if archive.is_symlink():
         raise ValueError("Expected regular ZIP file")

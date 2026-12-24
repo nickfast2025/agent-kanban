@@ -1,10 +1,10 @@
 # Agent Kanban · Codex 助手
 
-简体中文 · [English](README.md) · **v0.13.3**
+简体中文 · [English](README.md) · **v0.13.3** · [MIT 许可证](LICENSE)
 
 **聊天脉络**把不同窗口里的同一件事串起来。**模型换挡建议**直接写在卡片上，帮你判断下次该升档、降档还是保持当前推理强度。
 
-**[在线体验 Demo（免下载）](https://nickfast2025.github.io/agent-kanban/?lang=zh-CN)**  ·  **[下载完整项目 · 简体中文 / English](https://github.com/nickfast2025/agent-kanban/archive/refs/tags/v0.13.3.zip)**
+**[在线体验 Demo（免下载）](https://nickfast2025.github.io/agent-kanban/?lang=zh-CN)**  ·  **[下载主分支完整项目 · 简体中文 / English](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/main.zip)**
 
 ![Codex 看板同时展示完整对话卡和跨窗口主题卡，每张卡都有换挡提示](docs/board.png)
 

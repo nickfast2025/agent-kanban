@@ -1,10 +1,10 @@
 # Agent Kanban
 
-[简体中文](README.zh-CN.md) · English · **v0.13.3**
+[简体中文](README.zh-CN.md) · English · **v0.13.3** · [MIT License](LICENSE)
 
 A local Codex assistant for **conversation timelines** and **model effort suggestions**. Follow one task across chats and see when to raise, lower or keep reasoning effort next time.
 
-**[Try the live demo](https://nickfast2025.github.io/agent-kanban/?lang=en)**  ·  **[Download the full project · English + Chinese](https://github.com/nickfast2025/agent-kanban/archive/refs/tags/v0.13.3.zip)**
+**[Try the live demo](https://nickfast2025.github.io/agent-kanban/?lang=en)**  ·  **[Download the full project from main · English + Chinese](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/main.zip)**
 
 ![A Codex board showing whole chats and cross-chat topics with an effort suggestion on each card](docs/board.en.png)
 
