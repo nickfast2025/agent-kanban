@@ -1,4 +1,4 @@
-"""Agent Kanban 0.13.2. Local checkpoints and dashboard. Python 3.10+."""
+"""Agent Kanban 0.13.3. Local checkpoints and dashboard. Python 3.10+."""
 import argparse
 import hashlib
 import json
@@ -109,7 +109,7 @@ def chat_id(value):
 
 def cli():
     parser = argparse.ArgumentParser(description="Agent Kanban · local checkpoints")
-    parser.add_argument("--version", action="version", version="0.13.2")
+    parser.add_argument("--version", action="version", version="0.13.3")
     sub = parser.add_subparsers(dest="mode", required=True)
     sub.add_parser("list")
     panel = sub.add_parser("panel", help="从本机断点生成工作面板")

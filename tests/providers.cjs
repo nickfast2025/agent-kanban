@@ -1,11 +1,12 @@
 'use strict';
+const localized = require('./test-locales.cjs').localized;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const path = require('node:path');
 const fs = require('node:fs');
 const source = fs.readFileSync(path.join(__dirname, '..', 'plugins', 'agent-kanban', 'skills',
   'agent-kanban', 'assets', 'provider-reader.js'), 'utf8');
-const extractUsage = new Function('"use strict";\n' + source + '\nreturn extractUsage;')();
+const extractUsage = localized('"use strict";\n' + source + '\nreturn extractUsage;')();
 const row = changes => ({model: null, inputs: 30, output: 8, cached: null, write: null,
   thoughts: null, total: null, ...changes});
 

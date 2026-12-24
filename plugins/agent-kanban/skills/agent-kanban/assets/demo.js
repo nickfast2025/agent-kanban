@@ -1,21 +1,21 @@
 // Offline implementation of the board actions. Only the current page owns these values.
 const demoNotes=new Map(), demoVotes=new Map();
 let demoSerial=0;
-function notice(message=''){ui('state').textContent=message}
+function notice(message=''){ui('state').textContent=uiText(message)}
 function showSample(id){
  const report=data.reports[id];
  if(!report)return;
- storyDialog(report.title,meta('模拟对话 · '+report.turns+' 轮')+
+ storyDialog(report.title,meta(tr('模拟对话 · '+report.turns+' 轮','Example chat · '+report.turns+' turns'))+
    '<div class="story-excerpt">'+Object.entries(report.examples).map(([n,t])=>
-    '<article><b>第 '+n+' 轮 · '+esc(t.topic)+'</b><div>'+esc(t.user)+'</div></article>'+
-    '<article><b>示例答复</b><div>'+esc(t.final)+'</div></article>').join('')+'</div>');
+    '<article><b>'+tr('第 '+n+' 轮','Turn '+n)+' · '+esc(t.topic)+'</b><div>'+esc(t.user)+'</div></article>'+
+    '<article><b>'+tr('示例答复','Sample reply')+'</b><div>'+esc(t.final)+'</div></article>').join('')+'</div>');
 }
 function sampleSettings(){
- return bar('演示说明',back())+info('示例内容',data.recent.length+' 个虚构窗口，所有数据都在此页面内。')+
-  info('本地记录','不读取本机对话，不连接模型或其他服务。')+
-  info('操作范围','可以试用拆分主题、话题微调、换挡反馈与用量复盘。关闭或重载页面即还原。')+
-  info('模型名称','Nova、Breeze 是虚构模型，档位仅用于演示。')+
-  '<div class="ah-cta">'+btn('sample-reset','还原示例')+btn('manager','查看模型复盘')+'</div>';
+ return bar(tr('演示说明','About the demo'),back())+info(tr('示例内容','Examples'),data.recent.length+tr(' 个虚构窗口，所有数据都在此页面内。',' fictional chats. All data is embedded in this page.'))+
+  info(tr('本地记录','Local data'),tr('不读取本机对话，不连接模型或其他服务。','The demo never reads local chats or connects to a model or other service.'))+
+  info(tr('操作范围','Try it out'),tr('可以试用拆分主题、话题微调、换挡反馈与用量复盘。关闭或重载页面即还原。','Try linking topics, editing a timeline, rating effort or reviewing usage. Reload to reset your edits.'))+
+  info(tr('模型名称','Models'),tr('Nova、Breeze 是虚构模型，档位仅用于演示。','Nova and Breeze are fictional. Their effort settings are examples.'))+
+  '<div class="ah-cta">'+btn('sample-reset',tr('还原示例','Reset demo'))+btn('manager',tr('查看模型复盘','Open model review'))+'</div>';
 }
 function refreshSample(){
  data.chatFeedback={};
@@ -50,7 +50,37 @@ function refreshSample(){
  }
  for(const g of data.topics)attach(g,g.parts,false);
 }
-refreshSample();
+// Translate only fields from the original fixture. Never look up user-supplied text.
+const originalExamples=JSON.parse(JSON.stringify({
+ recent:data.recent,history:data.history,topics:data.topics,reports:data.reports
+}));
+function translateExamples(){
+ const display=zh=>isEnglish()&&Object.hasOwn(data.sampleEnglish,zh)?data.sampleEnglish[zh]:zh;
+ for(const [i,chat] of data.recent.entries()){
+  const source=originalExamples.recent[i];
+  chat.title=display(source.title);
+  chat.folder=display(source.folder);
+  const card=chat.exampleCard;
+  for(const field of ['task','done','next'])card[field]=display(source.exampleCard[field]);
+  for(const row of data.board.filter(c=>c.key===card.key&&!c.edited))Object.assign(row,card);
+  const report=data.reports[chat.id];
+  report.title=chat.title;
+  for(const [index,t] of Object.entries(report.examples)){
+   const old=originalExamples.reports[chat.id].examples[index];
+   for(const field of ['user','final','text','topic','phase'])t[field]=display(old[field]);
+  }
+ }
+ for(const [i,row] of data.history.entries()){
+  row.task=display(originalExamples.history[i].task);
+  row.done=display(originalExamples.history[i].done);
+ }
+ for(const topic of data.topics){
+  const fixture=originalExamples.topics.find(t=>t.key===topic.key);
+  if(fixture)topic.name=display(fixture.name);
+ }
+ refreshSample();
+}
+translateExamples();
 function totalsSample(){
  const byChat={};
  let fresh=0,cached=0,output=0;

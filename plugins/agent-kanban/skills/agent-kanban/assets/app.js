@@ -7,17 +7,17 @@ const routes={
  ask:()=>explain(data.recent.find(r=>r.id===state.ask)),
  split:()=>splitForm(currentCard()),
  edit:()=>edit(currentCard()),
- remove:()=>bar('移出对话卡',back())+meta('停止关注这条对话，同时移除它拆出的项目和对应修订。原对话和手动关联的主题片段保留。')+
-   btn('unpinNow','确认移出','ah-go')+btn('back','取消'),
+ remove:()=>bar(tr('移出对话卡','Remove chat card'),back())+meta(tr('停止关注这条对话，同时移除它拆出的项目和对应修订。原对话和手动关联的主题片段保留。','Stop tracking this chat and remove its split projects and edits. The original chat and manually linked topic excerpts will stay intact.'))+
+   btn('unpinNow',tr('确认移出','Remove card'),'ah-go')+btn('back',tr('取消','Cancel')),
  topics:()=>topicsView(),
  linked:()=>linkedDetails()
 };
 const navItems=[['home','all'],['recent','msg'],['history','history'],['manager','chart'],['settings','settings']];
 function render(){
  const cards=workItems(),view=state.view;
- ui('local').innerHTML='<i></i><span class="ah-when">'+(data.live?'本机':'快照')+' · '+when(data.generated).split(' ').pop()+'</span>'+
-   (data.live?btn('refresh',ico('sync')+' 刷新'):small('预览'));
- if(data.demo)ui('local').innerHTML=btn('sample-reset',ico('sync')+' 还原示例');
+ ui('local').innerHTML='<i></i><span class="ah-when">'+(data.live?tr('本机','Local'):tr('快照','Snapshot'))+' · '+when(data.generated).split(' ').pop()+'</span>'+
+   (data.live?btn('refresh',ico('sync')+tr(' 刷新',' Refresh')):small(tr('预览','Preview')));
+ if(data.demo)ui('local').innerHTML=btn('sample-reset',ico('sync')+tr(' 还原示例',' Reset demo'));
  ui('counts').innerHTML=labels.map((name,i)=>{
   const count=cards.filter(c=>!i||cardState(c)===states[i]).length;
   return '<button type="button" class="ah-stat" data-op="filter" data-index="'+i+'"'+tmSelected(view==='home'&&state.filter===i)+'>'+
@@ -57,7 +57,7 @@ function goBack(){
  else state.view=page;
 }
 async function refresh(){
- if(state.view==='edit'&&!window.confirm('刷新将放弃未保存的修订，继续吗？'))return;
+ if(state.view==='edit'&&!window.confirm(tr('刷新将放弃未保存的修订，继续吗？','Discard unsaved edits and refresh?')))return;
  const key=currentCard()?.key,view=state.view,old=state.report;
  if(!await write('refresh'))return;
  if(view==='card'&&key&&data.board.some(c=>c.key===key))state.card=data.board.findIndex(c=>c.key===key);
@@ -164,7 +164,7 @@ el.addEventListener('click',async e=>{
  }
  if(op==='pref-remove'){
   const kind=b.closest('[data-kind-row]').dataset.kindRow;
-  if(b.dataset.confirm!=='yes'){b.dataset.confirm='yes';b.textContent='确认移除并保留历史';return}
+  if(b.dataset.confirm!=='yes'){b.dataset.confirm='yes';b.textContent=tr('确认移除并保留历史','Remove and keep history');return}
   if(await write('remove_kind',kind)){render();notice('已移除自定义类型，历史任务保留。')}return;
  }
  if(op==='show'){
@@ -175,14 +175,14 @@ el.addEventListener('click',async e=>{
   if(data.demo)return;
   const box=el.querySelector('[data-request]');
   if(op==='chat'&&!uuid(b.dataset.chat))return;
-  const prompt=op==='check'?box.textContent:'请在当前 Codex 桌面端打开已有对话 '+b.dataset.chat+'。只切换到原对话，不发消息，不执行任务。';
+  const prompt=op==='check'?box.textContent:tr('请在当前 Codex 桌面端打开已有对话 '+b.dataset.chat+'。只切换到原对话，不发消息，不执行任务。','Open existing chat '+b.dataset.chat+' in Codex Desktop. Only switch to the chat. Do not send a message or start a task.');
   if(window.openai?.sendFollowUpMessage){
    b.disabled=true;
-   try{await window.openai.sendFollowUpMessage({prompt,title:op==='chat'?'回到原对话':'让 Codex 只读核对这个断点'});return}
+   try{await window.openai.sendFollowUpMessage({prompt,title:op==='chat'?tr('回到原对话','Return to chat'):tr('让 Codex 只读核对这个断点','Check this checkpoint in read-only mode')});return}
    catch{}finally{b.disabled=false}
   }
   if(box)box.hidden=false;
-  else if(!b.parentElement.querySelector('details')) b.insertAdjacentHTML('afterend','<details open><summary>在 Codex 中输入</summary><div>'+esc(prompt)+'</div></details>');
+  else if(!b.parentElement.querySelector('details')) b.insertAdjacentHTML('afterend','<details open><summary>'+tr('在 Codex 中输入','Enter in Codex')+'</summary><div>'+esc(prompt)+'</div></details>');
   return;
  }
 /*END_HOST*/
@@ -197,7 +197,7 @@ el.addEventListener('click',async e=>{
  }else if(op==='reset'){
   const card=currentCard();
   if(data.live){
-   if(!window.confirm('清除这张卡片的手动修订并恢复原始内容？')||!await write('reset',card.key))return;
+   if(!window.confirm(tr('清除这张卡片的手动修订并恢复原始内容？','Discard edits and restore the original card?'))||!await write('reset',card.key))return;
    state.card=data.board.findIndex(c=>c.key===card.key);
   }else if(card.original)data.board[state.card]=card.original;
  }else if(op==='pin'||op==='analyze')state={...state,view:'ask',ask:b.dataset.chat,intent:op,askFrom:state.view};

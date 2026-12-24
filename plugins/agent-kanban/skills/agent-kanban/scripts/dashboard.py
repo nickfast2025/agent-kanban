@@ -118,9 +118,9 @@ def render(payload, inline=False):
 
     styles = ("base.css", "token-panel.css", "multi.css", "checkup.css", "story.css",
               "intent.css", "library.css", "guide.css", "review.css")
-    modules = ["core.js", "api.js", "metrics.js", "token-panel.js", "multi.js",
+    modules = ["core.js", "language.js", "api.js", "metrics.js", "token-panel.js", "multi.js",
                "checkup.js", "intent.js", "topics.js", "story.js", "library.js",
-               "cards.js", "review.js", "guide.js", "app.js"]
+               "cards.js", "review.js", "guide.js", "app.js", "tour.js", "hints.js"]
     if not inline:
         if payload.get("demo"):
             modules[modules.index("api.js")]="demo.js"

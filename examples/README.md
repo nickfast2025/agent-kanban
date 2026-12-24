@@ -1,48 +1,31 @@
-# Agent Kanban 0.13.2 · 离线演示
+# Agent Kanban v0.13.3 · Offline demo / 离线演示
 
-**打开 demo.html 就能试用。** 不用安装 Codex、登录账号或填写 API Key。页面独立运行，用的是虚构的「街角咖啡」和「云朵相册」。每次重载页面都会还原示例。
+**English and Simplified Chinese are included in the same download.**
 
-## 试试两个看板视角
+**同一个演示包内置简体中文和英文。**
 
-| 入口 | 可以看到什么 |
-| --- | --- |
-| 按对话 → 点单页联调与上线检查 | 一张灰蓝色对话卡保留一个聊天窗口。「菜单搜索」和「优惠券叠加」交替出现。 |
-| 按主题 → 菜单搜索 | 一张青绿色主题卡聚合两条对话中的四轮讨论。从发现空格问题，一直追踪到手机端验证。 |
-| 找对话 → 按对话 | 「整条加入」保留完整窗口。「提取主题」只关联自己选中的片段。 |
-| 找对话 → 按主题 | 搜索已有主题或来源窗口，可以从其他窗口再关联一段。 |
+## English
 
-打开「菜单搜索」点「查看原文」，核对模拟提问和答复。点「微调」改动摘要，再点「查看原文」，原文保持不变。
+Unzip the demo and open **demo.html** in your browser. If you downloaded the full project, find **demo.html** at the project root. No installation, account or API key is needed.
 
-## 看一次建议怎样变化
+The board starts in your browser’s language when supported. Choose **English** or **简体中文** from the globe menu at the top. You can pause or skip the 20-second introduction, then replay it from **Quick tour**. On-screen hints explain common actions.
 
-- **升档**。点单页遗漏了跨店铺的优惠券场景，模拟反馈标记为判断偏差。建议从 medium 升到 high。
-- **降档**。客户端发布只需要核对申请状态。建议下次同类查询从 high 试到 medium。
-- **平档**。「菜单搜索」的两轮验证标为一次搞定，建议保持 high。点「再省一点」，建议改成 high → medium，并说明原因。点「撤销」即可恢复。
-- **暂不判档**。相册首屏已有局部测量，弱网表现仍缺少验证。不能凭用量判断哪个档位更好。
+1. **Follow a chat.** In **Chats**, open **Order page and launch checks**. The conversation moves between a search bug and coupon rules.
+2. **Follow a topic.** In **Topics**, find **Menu search** and select **Timeline & details**. Four turns from two chats follow the bug through mobile testing. Try **Edit** and then **View source**. The original exchange stays intact.
+3. **Adjust the suggestion.** Select **Use less**. The card explains why the next suggestion changes from `high` to `medium`. Select **Undo** to restore it. The board never changes your model settings.
+4. **Check usage.** Open **Token manager → Model review**. The six sample chats total **160,880 tokens**. The **Menu search** topic covers **43,781** of those tokens. Both counts include cached input.
 
-Nova 和 Breeze 都是虚构模型。模拟结果用于测试交互，不代表真实模型的性能或价格。所有建议都不会更改客户端配置。
+The data is fictional. The page already includes the examples in `sample-data.json`. You can inspect the file without importing it. Reload to reset changes. Use **Feedback** to draft a message. Nothing is posted automatically.
 
-## 核对用量
+## 简体中文
 
-| 复盘入口 | 预期结果 |
-| --- | --- |
-| Token 管家 → 模型复盘 → 总量 | 6 条对话，17 轮，合计 160,880 Token，含缓存 |
-| 按对话 → 点单页联调与上线检查 | 4 轮，27,093 Token，含缓存 |
-| 按主题 → 菜单搜索 | 2 条对话中的 4 轮，43,781 Token，含缓存 |
-| 用量监控 → 近 30 分钟 | 仅显示 Codex |
-| 用量监控 → 近 1 小时 | 多出一条模拟 Claude Code 记录，未缓存输入与输出共 900 Token |
+解压演示包，用浏览器打开 **demo.html**。如果下载的是完整项目，请在项目根目录找到 **demo.html**。无需安装、登录或填写密钥。
 
-总量按原对话去重。主题之间允许共享轮次，不能把各主题和对话的数字再加到总量里。缓存已经计入输入，统计不等于账单。
+首次打开时，界面根据浏览器语言显示。点顶部的地球图标，选择「简体中文」或「English」。启动时的 20 秒导览可以暂停、跳过，也可以在「用法演示」里重看。常用操作都有提示。
 
-## 测试数据
+1. **看完整窗口。** 在「按对话」里打开「点单页联调与上线检查」。同一窗口交替讨论了搜索问题和优惠券规则。
+2. **追踪同一主题。** 在「按主题」里找到「菜单搜索」，点「脉络与详情」。这里串起了两个窗口里的四轮讨论，一直追踪到手机端验证。试试「微调」，再点「查看原文」，原始问答保持不变。
+3. **调整换挡建议。** 点「再省一点」，卡片会解释下次为什么建议从 `high` 降到 `medium`。点「撤销」即可恢复。看板不会更改你的模型设置。
+4. **核对用量。** 打开「Token 管家 → 模型复盘」。六条示例对话合计 **160,880 个 Token**，其中「菜单搜索」主题占 **43,781 个**。两项均含缓存输入。
 
-sample-data.json 提供可读的合成记录，方便单独测试。页面内已经嵌入示例，无需导入 JSON。
-
-- conversations 包含虚构窗口、轮次和计数。每轮的 input_tokens 已包含 cached_input_tokens，total_tokens 等于 input_tokens 加 output_tokens。
-- topics 通过 parts 关联窗口 id 与从 1 开始的轮次序号。pinned 是已加入的完整窗口。
-- tools 是独立的模拟工具记录，不会写入 Codex 总量。
-- 所有日期均为固定示例时间。用量监控以示例时间为准。
-
-## 留言合作
-
-欢迎提需求、报告问题、提交 PR，尤其欢迎参与 Claude Code、Antigravity、Cursor 和其他开发工具的接入。点右上角「留言合作」即可复制反馈模板。页面不会自动提交留言。分享反馈前请去掉个人路径、密钥和真实对话。
+演示数据均为虚构。网页已内置示例，`sample-data.json` 供单独查看，无需导入。刷新页面即可还原。点「留言合作」可以起草反馈，页面不会自动发送。

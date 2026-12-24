@@ -8,7 +8,7 @@ def package():
     outdir = BASE / "dist"
     if outdir.is_symlink():
         raise ValueError("Unexpected output directory")
-    target = outdir / "Agent-Kanban-0.13.2-Demo"
+    target = outdir / "Agent-Kanban-0.13.3-Demo"
     target.mkdir(parents=True,exist_ok=True)
     if target.is_symlink() or target.resolve().parent != outdir.resolve():
         raise ValueError("Unexpected demo output location")

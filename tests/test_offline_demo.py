@@ -22,6 +22,19 @@ class OfflineDemoTest(unittest.TestCase):
             self.assertNotIn(operation,page)
         self.assertTrue(all(id.startswith("sample-") for id in actual["reports"]))
 
+    def test_bilingual_demo_covers_all_fictional_content(self):
+        data = build_demo.sample()
+        keys = {topic["name"] for topic in data["topics"]}
+        for chat in data["recent"]:
+            keys.update((chat["title"], chat["folder"], chat["exampleCard"]["next"], chat["exampleCard"]["done"]))
+            for turn in data["reports"][chat["id"]]["examples"].values():
+                keys.update(turn[k] for k in ("user", "final", "phase", "text", "topic"))
+        self.assertEqual(set(data["sampleEnglish"]), keys)
+        for en in data["sampleEnglish"].values():
+            self.assertTrue(en.strip())
+            self.assertNotRegex(en, r"[一-鿿]")
+        self.assertEqual(data["sampleEnglish"]["菜单搜索"], "Menu search")
+
     def test_topic_details_keep_timeline_without_duplicate_sources_or_handoff(self):
         page=(ROOT / "demo.html").read_text(encoding="utf-8")
         for removed in ("移除关联", "准备换窗口继续", "复制交接摘要", "topic-copy", "topic-remove"):

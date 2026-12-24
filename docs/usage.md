@@ -2,6 +2,12 @@
 
 [English overview](../README.md) · [中文说明](../README.zh-CN.md) · [Demo walkthrough](../examples/README.md)
 
+## Language and tour · 语言与导览
+
+Both downloads include English and Simplified Chinese. Use the globe menu to switch without reopening the board. The live board remembers your language under its local data directory. The standalone demo keeps the language in the page URL until you close it. Your own chats, manual notes, model identifiers and external tool output stay in their source language.
+
+首次打开本机看板会播放约 20 秒的分步导览，可以暂停、跳过，或点「用法演示 → 重看 20 秒导览」。将指针停在按钮上也能查看作用。看板只在本机数据目录保存语言代码和导览完成标记。离线演示重载可还原示例，新开演示文件时可以再次体验导览。
+
 ## Where do I start? · 第一次打开看板
 
 A fresh board can be empty even when the chat index contains conversations. Open **找对话** and choose an entire chat or select a range to create a topic. Add another range to the same topic from the other chat. Linking a topic is a manual decision. Local rules suggest labels and summaries, which can be incomplete. Verify the source before relying on a summary.

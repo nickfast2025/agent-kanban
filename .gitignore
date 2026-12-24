@@ -29,3 +29,5 @@ dist/
 *.sqlite3*
 .cache/
 *.db-journal
+language.txt
+tour-seen

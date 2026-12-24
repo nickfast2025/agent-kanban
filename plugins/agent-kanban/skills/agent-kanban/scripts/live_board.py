@@ -1,7 +1,9 @@
 """On-demand loopback app. No accounts, remote scripts or background installation."""
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
+import os
 import secrets
+import tempfile
 import sqlite3
 import threading
 import time
@@ -17,6 +19,27 @@ import portable
 import model_review
 import topic_map
 import story
+
+
+def read_language(root):
+    try:
+        value = (root / "language.txt").read_text(encoding="ascii").strip()
+    except (OSError, UnicodeError):
+        return None
+    return value if value in ("zh-CN", "en") else None
+
+
+def save_language(root, value):
+    if value not in ("zh-CN", "en"):
+        raise ValueError("不支持的界面语言")
+    root.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", dir=root, encoding="ascii", delete=False) as f:
+        f.write(value)
+    try:
+        os.replace(f.name, root / "language.txt")
+    finally:
+        if os.path.exists(f.name):
+            os.unlink(f.name)
 
 
 class Session:
@@ -39,7 +62,8 @@ class Session:
     def reload(self):
         self.data = dashboard.prepare(self.path, self.args)
         self.inspected.clear()
-        self.data.update(live=True, revision=secrets.token_hex(12))
+        self.data.update(live=True, revision=secrets.token_hex(12), language=read_language(self.path.parent),
+                         tourSeen=(self.path.parent / "tour-seen").exists())
         self.preview = None
         if topic_map.restore_sources(self.path.parent,self.data):
             self.data["periods"]=periods.summarize(self.data["reports"])
@@ -73,6 +97,15 @@ class Session:
             key = msg.get("key")
             if not isinstance(key, str):
                 raise ValueError("请先选一项")
+            if action == "tour_seen" and key == "welcome":
+                self.path.parent.mkdir(parents=True, exist_ok=True)
+                (self.path.parent / "tour-seen").touch(exist_ok=True)
+                self.data["tourSeen"] = True
+                return {"tourSeen": True}
+            if action == "language":
+                save_language(self.path.parent, key)
+                self.data["language"] = key
+                return {"language": key}
             if action=="recent_usage":
                 import local_usage
                 return local_usage.recent_totals(chats)

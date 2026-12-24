@@ -1,10 +1,11 @@
+const localized = require('./test-locales.cjs').localized;
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const asset=name=>fs.readFileSync(path.join(__dirname,'..','plugins/agent-kanban/skills/agent-kanban/assets',name),'utf8');
 const source=asset('token-panel.js');
-const {topicUsage,chatUsage}=new Function('data',source+'\n'+asset('metrics.js')+'\nreturn {topicUsage,chatUsage}')({live:false});
+const {topicUsage,chatUsage}=localized('data',source+'\n'+asset('metrics.js')+'\nreturn {topicUsage,chatUsage}')({live:false});
 const sample=(index,attrs={})=>({index,status:'completed',input_tokens:61,cached_input_tokens:41,output_tokens:5,model:'example',effort:'high',...attrs});
 test('one conversation is counted once inside a topic, other windows retain their own turn indexes',()=>{
  const rows={one:{timeline:[sample(1),sample(2)]},two:{timeline:[sample(1)]}};
@@ -31,7 +32,7 @@ test('incomplete topics identify partial reads and group each actual configurati
 const storySource=fs.readFileSync(path.join(__dirname,'..','plugins','agent-kanban','skills',
  'agent-kanban','assets','story.js'),'utf8').split('/*LOCAL_ONLY*/')[0];
 function advice(card, data={}){
- return new Function('data','modelTitle',storySource+'\nreturn storyAdvice;')(data,String)(card);
+ return localized('data','modelTitle',storySource+'\nreturn storyAdvice;')(data,String)(card);
 }
 test('topic advice shows upgrade, downgrade and same level with explicit directions',()=>{
  const row={index:4,status:'completed',model:'demo',effort:'high'};
@@ -85,7 +86,7 @@ test('feedback adjusts one level within a topic, respects risk and can be cleare
  assert.ok(!read().opinion);
 });
 test('monitor only includes a second tool for periods that have actual readings',()=>{
- const show=new Function('data','inline','bar','ico','meta','when','num','row',
+ const show=localized('data','inline','bar','ico','meta','when','num','row',
   source+'\nwatching=true;watchData=row;return monitorBody();');
  const main={fresh:11,cached:4,output:7,sessions:1},sub={fresh:1,cached:0,output:2,sessions:1};
  const view=ds=>show({},true,(a,b)=>a+b,String,String,String,String,{main,sub,ds,start:1,end:2});

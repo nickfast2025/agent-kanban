@@ -1,4 +1,5 @@
 'use strict';
+const localized = require('./test-locales.cjs').localized;
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
@@ -6,7 +7,7 @@ const path = require('node:path');
 const fs = require('node:fs');
 const dir = path.join(__dirname, '..', 'plugins', 'agent-kanban', 'skills', 'agent-kanban');
 const scripts = ['token-panel.js','intent.js'].map(file=>fs.readFileSync(path.join(dir,'assets',file),'utf8'));
-const {intentMatches, intentDraft} = new Function('data',scripts.join('\n')+
+const {intentMatches, intentDraft} = localized('data',scripts.join('\n')+
  '\nreturn {intentMatches,intentDraft};')({});
 const custom = ['周报整理','月报整理','会议纪要整理','C++优化'];
 const rules = JSON.parse(execFileSync(process.platform==='win32'?'python':'python3',
@@ -48,7 +49,7 @@ test('the old preferences link renders only clarification, even with saved histo
   small=String,meta=String;`;
  const data={live:true,ratings:{preferences:[{kind:'周报整理'}],history:[{title:'old'}]},
   strategies:{周报整理:{model:'pro',effort:'high'}},trial:{rows:{codex:{}}}};
- const api=new Function('data','state',stub+script+';return {clarificationView,multiView};')(data,{});
+ const api=localized('data','state',stub+script+';return {clarificationView,multiView};')(data,{});
  const clarify=api.clarificationView();
  assert.match(clarify,/data-intent-title/);
  assert.match(clarify,/周报弄一下/);

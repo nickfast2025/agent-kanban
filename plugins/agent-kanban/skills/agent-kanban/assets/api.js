@@ -1,11 +1,11 @@
-function notice(message=''){ui('state').textContent=message}
+function notice(message=''){ui('state').textContent=uiText(message)}
 async function request(action,key,fields){
  /*LOCAL_ONLY*/
  if(data.live){
   const response=await fetch('./action',{method:'POST',headers:{'Content-Type':'application/json','X-Board':'local'},
     body:JSON.stringify({action,key,fields,revision:data.revision})});
   const payload=await response.json();
-  if(!response.ok)throw new Error(payload.error||'操作失败，请刷新后重试。');
+  if(!response.ok)throw new Error(uiText(payload.error||'操作失败，请刷新后重试。'));
   return payload;
  }
  /*END_LOCAL*/
@@ -52,7 +52,7 @@ async function syncTurns(){
  if(!data.live||busy||tracking||!box||state.view!=='card'||c?.kind!=='project')return;
  tracking=true;
  const button=box.querySelector('button');
- button.disabled=true;button.textContent='更新中…';
+ button.disabled=true;button.textContent=tr('更新中…','Updating…');
  try{
   const result=await request('track_turns',c.thread);
   if(data.revision!==rev||!box.isConnected)return;
@@ -66,7 +66,7 @@ async function syncTurns(){
   const gear=el.querySelector('[data-gear]');
   if(gear?.dataset.gear===c.key)gear.outerHTML=storyGear(c);
  }catch{if(box.isConnected)notice('轮次更新失败，保留上次读数。')}
- finally{tracking=false;button.disabled=false;button.textContent='更新轮次'}
+ finally{tracking=false;button.disabled=false;button.textContent=tr('更新轮次','Refresh turns')}
 }
 function pollTurns(){
  if(document.hidden||state.view!=='card'||currentCard()?.kind!=='project')return;

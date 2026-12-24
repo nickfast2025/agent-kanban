@@ -10,7 +10,7 @@ function topicUsage(topic, reports) {
    for(const t of report?.timeline||[])byIndex.set(t.index,byIndex.has(t.index)?null:t);
    indexes.set(id,byIndex);
   }
-  const segment={id,title:report?.title||'来源暂不可用',turns:[],total:0,missing:0};
+  const segment={id,title:report?.title||tr('来源暂不可用','Source unavailable'),turns:[],total:0,missing:0};
   for(const n of part.indexes){
    const key=id+'#'+n;
    if(used.has(key))continue;
@@ -27,7 +27,7 @@ function topicUsage(topic, reports) {
    result.output+=t.output_tokens;
    result.count++;
    segment.total+=total;
-   const name=[t.model||'未注明模型',t.effort].filter(Boolean).join(' · ');
+   const name=[t.model||tr('未注明模型','Unspecified model'),t.effort].filter(Boolean).join(' · ');
    const group=configs.get(name)||{name,total:0,count:0};
    group.total+=total;group.count++;
    configs.set(name,group);

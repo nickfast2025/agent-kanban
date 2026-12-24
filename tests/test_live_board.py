@@ -94,6 +94,27 @@ class LiveBoardTests(unittest.TestCase):
         finally:
             conn.close()
 
+    def test_locale_and_tour_persist_without_mutating_chats(self):
+        with self.board():
+            start = self.request()
+            self.assertIsNone(start["language"])
+            self.assertFalse(start["tourSeen"])
+            revision = start["revision"]
+            self.request("language", key="en", revision=revision)
+            self.request("tour_seen", key="welcome", revision=revision)
+            self.assertEqual(self.request()["revision"], revision)
+            self.assertEqual(self.request()["recent"], start["recent"])
+        with self.board():
+            restored = self.request()
+            self.assertEqual(restored["language"], "en")
+            self.assertTrue(restored["tourSeen"])
+            self.request("language", expected=400, key="unknown", revision=restored["revision"])
+            self.assertEqual(self.request()["language"], "en")
+            self.request("language", key="zh-CN", revision=restored["revision"])
+            self.assertEqual(self.request("refresh")["language"], "zh-CN")
+        self.assertEqual((self.path.parent / "language.txt").read_bytes(), b"zh-CN")
+        self.assertEqual((self.path.parent / "tour-seen").read_bytes(), b"")
+
     def test_local_render_and_refresh_reads_updated_title(self):
         with self.board():
             initial = self.request()

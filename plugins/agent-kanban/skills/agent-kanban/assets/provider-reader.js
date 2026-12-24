@@ -6,7 +6,7 @@ function extractUsage(obj) {
   function count(value, required = false) {
     if (value == null && !required) return null;
     if (!Number.isSafeInteger(value) || value < 0 || value > 10000000000000) {
-      throw new Error('用量缺失或无效。输入和输出必填，各项须为非负整数。');
+      throw new Error(tr('用量缺失或无效。输入和输出必填，各项须为非负整数。','Missing or invalid usage. Include input and output counts. All counts must be non-negative integers.'));
     }
     return value;
   }
@@ -17,7 +17,7 @@ function extractUsage(obj) {
     if (typeof name !== 'string' || name.length > 110 || !/^[A-Za-z0-9_.:/@+-]+$/.test(base)
         || /^(?:sk-|gh[pousr]_|github_pat_|AIza|AKIA|Bearer[.:]|eyJ|__proto__$|constructor$|prototype$)/i.test(base)
         || /:\/\/|@[^/]+\.[a-z]{2,}$|(?:^|[._:-])(?:api[_-]?key|password|secret|credential|access[_-]?token)(?:[._:-]|$)/i.test(base)) {
-      throw new Error('模型标识格式异常。请仅保留模型名称和用量数字。');
+      throw new Error(tr('模型标识格式异常。请仅保留模型名称和用量数字。','Invalid model identifier. Include only model names and usage counts.'));
     }
     return name;
   }
@@ -28,9 +28,9 @@ function extractUsage(obj) {
     };
   }
   function byModel(source, models, convert) {
-    if (!object(models)) throw new Error('模型用量列表格式不正确。');
+    if (!object(models)) throw new Error(tr('模型用量列表格式不正确。','Invalid model usage list.'));
     const names = Object.keys(models);
-    if (names.length < 1 || names.length > 24) throw new Error('每个文件需要 1 至 24 组模型用量。');
+    if (names.length < 1 || names.length > 24) throw new Error(tr('每个文件需要 1 至 24 组模型用量。','Include usage for 1 to 24 models per file.'));
     return {source, rows: names.map(name => convert(name, models[name]))};
   }
 
@@ -71,5 +71,5 @@ function extractUsage(obj) {
       model, get(usage, 'inputTokens'), get(usage, 'outputTokens'),
       get(usage, 'cacheReadTokens'), get(usage, 'cacheWriteTokens'), get(usage, 'reasoningTokens'), get(usage, 'totalTokens'))]};
   }
-  throw new Error('无法识别用量格式。请选择 Claude Code、Gemini 或 Cursor 的单份 JSON 用量记录。');
+  throw new Error(tr('无法识别用量格式。请选择 Claude Code、Gemini 或 Cursor 的单份 JSON 用量记录。','Unknown format. Choose a single JSON usage export from Claude Code, Gemini or Cursor.'));
 }

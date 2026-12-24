@@ -30,6 +30,7 @@ def sample():
                     {"kind": "周报整理", "terms": ["周报", "本周小结"]},
                     {"kind": "PR刷新", "terms": ["pr", "合并请求"]},
                     {"kind": "调试", "terms": ["排查", "出错", "报错"]}]})
+    data["sampleEnglish"] = json.loads((HERE / "cases.en.json").read_text(encoding="utf-8"))
     groups = {}
     for n, row in enumerate(examples, 1):
         tid = f"sample-{n}"
@@ -119,7 +120,7 @@ def build():
             rows.append({**message, **t, "outcome": info["outcome"], "cause": info["cause"]})
         conversations.append(dict(id=r["id"], title=r["title"], folder=r["folder"],
                                   status=r["exampleCard"]["state"], usage=report["usage"], turns=rows))
-    export = dict(demo=True, version="0.13.2", generated=data["generated"], conversations=conversations,
+    export = dict(demo=True, version="0.13.3", generated=data["generated"], conversations=conversations,
                   topics=data["topics"], pinned=data["pins"],
                   tools=[dict(tool="Claude Code", model="DeepSeek", minutes_ago=45, uncached_input=680,
                               cached_input=320, output=220)])
