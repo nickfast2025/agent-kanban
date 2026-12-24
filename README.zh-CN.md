@@ -43,8 +43,13 @@
 
 下载并解压完整项目。目前主要在 Windows 上验证。需要 Python 3.10 或更新版本，终端能运行 `codex`，且本机有可读取的历史记录。无需另装插件。
 
-- **Start-Local.cmd** 打开本机版。如果看板是空的，先到「找对话」加入第一张卡。
-- **Start-Board.cmd** 打开同一套离线演示，也可直接用浏览器打开 **demo.html**。
+### Codex CLI 集成
+
+在终端运行 `codex --version`。看到版本号后，双击 **Start-Local.cmd**，打开「找对话」，检查能否看到最近的聊天窗口。选一条对话加入看板，就能创建第一张卡。
+
+看板会自动启动 Codex App Server（`codex app-server --stdio`），通过 `thread/list` 列出对话，再通过 `thread/read` 定位所选对话的本地记录。看板只提供推理档位建议，不会修改你的 Codex 设置。
+
+**Start-Board.cmd** 打开同一套离线演示，也可直接用浏览器打开 **demo.html**。
 
 也可以在项目根目录运行以下命令启动本机版。
 

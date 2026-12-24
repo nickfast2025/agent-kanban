@@ -43,8 +43,13 @@ Open **Token manager → Model review** to see a total or inspect usage by chat 
 
 Extract the full project. On Windows, the tested platform, you need Python 3.10 or later and a working local `codex` command with accessible history. No plugin installation is required.
 
-- **Start-Local.cmd** opens the board with your local Codex history. If the board is empty, use **Find chats** to add your first card.
-- **Start-Board.cmd** opens the same demo offline. You can also open **demo.html** directly.
+### Codex CLI integration
+
+In a terminal, run `codex --version`. If it prints a version, open **Start-Local.cmd** and use **Find chats** to check that your recent conversations appear. From there, add a chat to create your first card.
+
+The board starts the Codex App Server (`codex app-server --stdio`) for you. It lists chats with `thread/list` and uses `thread/read` to locate the selected chat’s local history. The board suggests reasoning effort levels without changing your Codex settings.
+
+**Start-Board.cmd** opens the same demo offline. You can also open **demo.html** directly.
 
 You can also start the live board from the project root.
 
