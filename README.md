@@ -4,15 +4,15 @@
 
 A local Codex assistant for **conversation timelines** and **model effort suggestions**. Follow one task across chats and see when to raise, lower or keep reasoning effort next time.
 
-**[Download offline demo · English + Chinese](https://github.com/nickfast2025/agent-kanban/releases/download/v0.13.3/Agent-Kanban-0.13.3-Demo.zip)**  ·  **[Download full project · English + Chinese](https://github.com/nickfast2025/agent-kanban/archive/refs/tags/v0.13.3.zip)**
+**[Try the live demo](https://nickfast2025.github.io/agent-kanban/?lang=en)**  ·  **[Download the full project · English + Chinese](https://github.com/nickfast2025/agent-kanban/archive/refs/tags/v0.13.3.zip)**
 
 ![A Codex board showing whole chats and cross-chat topics with an effort suggestion on each card](docs/board.en.png)
 
 ## Try the board
 
-Unzip the demo and open **demo.html** in your browser. All chats, dates, models and token counts are fictional. You can try the controls without installing Codex, signing in or entering an API key. Reload to reset your edits.
+Open the demo in your browser. No installation, account or API key is needed. The demo uses fictional chats, dates, models and token counts. It cannot read your local Codex history. Reload the page to reset your edits.
 
-**Both downloads include both languages.** The board starts in your browser’s language when supported. Use the globe menu at the top to switch between English and Simplified Chinese. The interface and demo examples change language. Your personal chats stay in their original language.
+**The demo and the full project support English and Simplified Chinese.** Use the globe menu at the top to switch languages. The interface and examples change together. Your own chats stay in their original language.
 
 Pause or skip the 20-second introduction at startup. To watch it again, open **Quick tour → Replay 20-second tour**. On-screen hints explain common actions as you go.
 
@@ -44,7 +44,7 @@ Open **Token manager → Model review** to see a total or inspect usage by chat 
 Extract the full project. On Windows, the tested platform, you need Python 3.10 or later and a working local `codex` command with accessible history. No plugin installation is required.
 
 - **Start-Local.cmd** opens the board with your local Codex history. If the board is empty, use **Find chats** to add your first card.
-- **Start-Board.cmd** opens the fictional demo.
+- **Start-Board.cmd** opens the same demo offline. You can also open **demo.html** directly.
 
 You can also start the live board from the project root.
 

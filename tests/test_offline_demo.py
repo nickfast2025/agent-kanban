@@ -22,6 +22,22 @@ class OfflineDemoTest(unittest.TestCase):
             self.assertNotIn(operation,page)
         self.assertTrue(all(id.startswith("sample-") for id in actual["reports"]))
 
+    def test_pages_has_the_same_fictional_data_and_no_local_connection(self):
+        page = build_demo.render_site()
+        self.assertEqual(build_demo.render_demo(), (ROOT / "demo.html").read_text(encoding="utf-8"))
+        encoded = re.search(r"atob\('([A-Za-z0-9+/=]+)'\)", page).group(1)
+        self.assertEqual(json.loads(base64.b64decode(encoded)), json.loads(json.dumps(build_demo.sample())))
+        for text in ("connect-src 'none'", "form-action 'none'", "在线演示", "Online demo",
+                     "GitHub ↗", "no-referrer", "Reload to reset", "刷新后重置"):
+            self.assertIn(text, page)
+        self.assertEqual(re.findall(r'https?://[^"]+', page), [
+            "https://nickfast2025.github.io/agent-kanban/",
+            "https://github.com/nickfast2025/agent-kanban",
+        ])
+        for text in ("fetch(", "file:///", "codex://", "window.openai", "sessionStorage",
+                     "localStorage", 'type="file"', "XMLHttpRequest", ".arrayBuffer()", "./action"):
+            self.assertNotIn(text, page)
+
     def test_bilingual_demo_covers_all_fictional_content(self):
         data = build_demo.sample()
         keys = {topic["name"] for topic in data["topics"]}

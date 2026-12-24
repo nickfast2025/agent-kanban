@@ -84,7 +84,7 @@ def sample():
     return data
 
 
-def build():
+def render_demo():
     text = dashboard.render(sample())
     notice = ('<div class="sample-bar"><b>模拟数据</b>'
               '<span>所有对话、模型与用量均为虚构。修改仅在当前页面有效。</span></div>')
@@ -108,7 +108,40 @@ def build():
                                      'type="file"', ".arrayBuffer()", "https://github.com/")):
         raise ValueError("Offline assets must be self-contained")
     text = "\n".join(line.rstrip() for line in text.split("\n"))
-    (BASE / "demo.html").write_text(text, encoding="utf-8", newline="\n")
+    return text
+
+
+def render_site():
+    """Publish only the fictional board, without serving project or user files."""
+    page = render_demo()
+    page = page.replace("离线演示", "在线演示").replace("离线示例", "在线示例")
+    page = page.replace("Offline demo", "Online demo").replace("offline demo", "online demo")
+    page = page.replace("在线演示版 · 可保存修改", "在线演示 · 刷新后重置")
+    page = page.replace("Local board · Changes can be saved", "Online demo · Reload to reset")
+    meta = (
+        '<meta name="referrer" content="no-referrer">'
+        '<meta name="description" content="Try Agent Kanban with fictional Codex chats. '
+        'Explore cross-chat timelines and reasoning effort suggestions. '
+        '在线体验 Codex 聊天脉络与模型换挡建议，无需下载或登录。">'
+        '<link rel="canonical" href="https://nickfast2025.github.io/agent-kanban/">'
+        '<style>#ah-workbench-02 .sample-bar a{color:inherit;margin-inline-start:auto;'
+        'white-space:nowrap;text-underline-offset:3px}</style>'
+    )
+    link = ('<a href="https://github.com/nickfast2025/agent-kanban" '
+            'target="_blank" rel="noopener noreferrer">GitHub ↗</a>')
+    page = page.replace("</head>", meta + "</head>", 1)
+    return page.replace("修改仅在当前页面有效。</span>", "修改仅在当前页面有效。</span>" + link, 1)
+
+
+def build_site():
+    target = BASE / "dist" / "pages"
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "index.html").write_text(render_site(), encoding="utf-8", newline="\n")
+    (target / ".nojekyll").write_bytes(b"")
+
+
+def build():
+    (BASE / "demo.html").write_text(render_demo(), encoding="utf-8", newline="\n")
     data = sample()
     conversations = []
     for r in data["recent"]:
@@ -128,4 +161,11 @@ def build():
 
 
 if __name__ == "__main__":
-    build()
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--pages", action="store_true", help="Build the online demo under dist/pages")
+    if parser.parse_args().pages:
+        build_site()
+    else:
+        build()
