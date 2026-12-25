@@ -2,7 +2,14 @@
 
 [简体中文](README.zh-CN.md) · English · **v0.13.3** · [MIT License](LICENSE)
 
-A local Codex assistant for **conversation timelines** and **model effort suggestions**. Follow one task across chats and see when to raise, lower or keep reasoning effort next time.
+You fixed a search bug in one Codex chat and tested it on mobile in another. A week later, what passed? And do you still need `high` reasoning effort just to recheck it?
+
+Agent Kanban is a local board for Codex.
+
+- **Follow one topic across chats.** Pick the relevant turns from different chats and put them on one topic card. Follow the bug report, fix and test results in order, and open the original exchange at any step.
+- **Choose reasoning effort for the next task.** The board uses the task type, verification results, rework and your feedback to explain when to raise, lower or keep the current effort level. You choose the setting in Codex.
+
+To see where the tokens went, review usage by topic, chat or individual turn.
 
 **[Try the live demo](https://nickfast2025.github.io/agent-kanban/?lang=en)**  ·  **[Download the full project from main · English + Chinese](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/main.zip)**
 
