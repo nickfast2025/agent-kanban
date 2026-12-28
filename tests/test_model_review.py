@@ -32,6 +32,28 @@ class ModelReview(unittest.TestCase):
         review.populate(self.root,self.data)
         return self.data["checkup"]["thread"]
 
+    def test_shift_reason_requires_the_same_completed_turn_and_valid_code(self):
+        self.reload()
+        t = self.rep["timeline"][0]
+        fields = {k:t[k] for k in ("index", "model", "effort", "ended_at")}
+        fields["reason"] = "other"
+        for change in (dict(index=True), dict(index=2), dict(ended_at=""), dict(effort="low"),
+                       dict(model="changed"), dict(reason="arbitrary text"), dict(reason=[])):
+            with self.assertRaises(ValueError):
+                review.record_shift(self.root, self.data, "thread", dict(fields, **change))
+        for rows in ([t, t], [dict(t, status="aborted")], [dict(t, status="open")]):
+            self.rep["timeline"] = rows
+            with self.assertRaises(ValueError):
+                review.record_shift(self.root, self.data, "thread", fields)
+        self.assertFalse(self.root.exists())
+        self.rep["timeline"] = [t]
+        review.record_shift(self.root, self.data, "thread", fields)
+        self.reload()
+        self.assertEqual(self.data["shiftReasons"], [dict(fields, thread="thread")])
+        self.rep["timeline"] = [dict(t, model="changed")]
+        self.reload()
+        self.assertEqual(self.data["shiftReasons"], [])
+
     def week(self,reported="demo-pro"):
         self.data.update(generated="2024-03-22T20:00:00Z",board=[])
         self.rep.update(timeline=[sample(index=i,model="demo-pro",requests=1,usage_models={reported:1},

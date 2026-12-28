@@ -32,6 +32,8 @@ class OfflineDemoTest(unittest.TestCase):
             self.assertIn(text, page)
         self.assertEqual(re.findall(r'https?://[^"]+', page), [
             "https://nickfast2025.github.io/agent-kanban/",
+            "https://nickfast2025.github.io/agent-kanban/en/preview.png",
+            "https://nickfast2025.github.io/agent-kanban/",
             "https://github.com/nickfast2025/agent-kanban",
         ])
         for text in ("fetch(", "file:///", "codex://", "window.openai", "sessionStorage",

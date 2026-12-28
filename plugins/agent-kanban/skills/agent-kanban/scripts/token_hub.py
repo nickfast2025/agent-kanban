@@ -31,6 +31,8 @@ def connect(root, write=False):
               sample TEXT PRIMARY KEY, outcome TEXT NOT NULL, cause TEXT, saved TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS effort_feedback (
               config TEXT PRIMARY KEY, vote TEXT NOT NULL, saved TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS shift_reasons (
+              sample TEXT PRIMARY KEY, reason TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS instant_pairs (
               id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, reference TEXT NOT NULL,
               saved TEXT NOT NULL, snapshot TEXT NOT NULL, UNIQUE(owner,reference,snapshot));

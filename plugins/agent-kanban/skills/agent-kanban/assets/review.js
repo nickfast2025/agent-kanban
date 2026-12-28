@@ -42,7 +42,7 @@ function cardUsageLink(card){
 }
 function topicUsageDetail(key){
  const topic=(data.topics||[]).find(t=>t.key===key);
- return topic?topicPanel(topic,true):'';
+ return topic?shiftPanel.render(key)+topicPanel(topic,true):'';
 }
 function topicPanel(topic,smallView=false){
  const u=topicUsage(topic,data.reports);
@@ -68,6 +68,7 @@ function topicReview(){
  const topics=focus?[...list].sort((l,r)=>Number(r.key===focus)-Number(l.key===focus)):list;
  return '<div class="rv-top"><strong>'+topics.length+tr(' 个主题 · 含缓存',(topics.length===1?' topic':' topics')+' · Includes cache')+'</strong>'+btn('recent',tr('找对话','Find chats'))+'</div>'+
   meta(tr('只计入已关联轮次。主题内去重，不同主题可能共享轮次，不能直接相加。','Each linked turn counts once per topic. Topics may overlap, so adding their totals can double-count usage.'))+
+   (topics.length?shiftPanel.render(topics[0].key,true):'')+
   (topics.map(t=>topicPanel(t)).join('')||empty(tr('在「找对话」选择「提取主题」，手动关联一个片段即可。','Go to Find chats and extract a topic to link a range of turns.')));
 }
 function usageList(r){
@@ -114,7 +115,7 @@ function chatReview(){
   (report.asof?meta(tr('历史快照 · ','Snapshot · ')+when(report.asof)):'')+summary+
   '<details><summary>'+tr('模型配置与记录 · ','Model settings · ')+usageTurns(report.turns)+'</summary>'+
   (report.models||[]).map(m=>info([m.model||tr('未注明模型','Unspecified model'),m.effort].filter(Boolean).join(' · '),usageTurns(m.turns))).join('')+
-  meta(tr('记录的是对话配置，无法据此确认后台实际模型。','These settings show the chat configuration. They cannot confirm which model served each request.'))+(report.warnings||[]).map(w=>warning(uiText(w))).join('')+'</details></section>'+chart(report);
+  meta(tr('记录的是对话配置，无法据此确认后台实际模型。','These settings show the chat configuration. They cannot confirm which model served each request.'))+(report.warnings||[]).map(w=>warning(uiText(w))).join('')+'</details></section>'+shiftPanel.render('chat:'+id)+chart(report);
 }
 function modelView(){
  const live=data.live&&data.recent.length;
@@ -124,7 +125,7 @@ function modelView(){
   return state.report?chatReview():empty(tr('暂无模型记录。请打开本地交互版。','No model records yet. Open the local board to load chat data.'));
  }
  return reviewTabs()+(review.tab==='topic'?topicReview():review.tab==='chat'?chatReview():
-   '<section class="ah-card" data-recent-usage></section>');
+   '<section class="ah-card" data-recent-usage></section>'+shiftPanel.render('all',true));
 }
 async function loadReview(refresh=false){
  const box=el.querySelector('[data-recent-usage]');

@@ -1,15 +1,15 @@
 # Agent Kanban
 
-[简体中文](README.zh-CN.md) · English · **v0.13.3** · [MIT License](LICENSE)
+[简体中文](README.zh-CN.md) · English · **v0.14.0** · [MIT License](LICENSE)
 
 You fixed a search bug in one Codex chat and tested it on mobile in another. A week later, what passed? And do you still need `high` reasoning effort just to recheck it?
 
 Agent Kanban is a local board for Codex.
 
-- **Follow one topic across chats.** Pick the relevant turns from different chats and put them on one topic card. Follow the bug report, fix and test results in order, and open the original exchange at any step.
 - **Choose reasoning effort for the next task.** The board uses the task type, verification results, rework and your feedback to explain when to raise, lower or keep the current effort level. You choose the setting in Codex.
+- **Follow one topic across chats.** Pick the relevant turns from different chats and put them on one topic card. Follow the bug report, fix and test results in order, and open the original exchange at any step.
 
-To see where the tokens went, review usage by topic, chat or individual turn.
+**Shift history** shows when your configured model or reasoning effort changed and how many tokens each stage used.
 
 **[Try the live demo](https://nickfast2025.github.io/agent-kanban/?lang=en)**  ·  **[Download the full project from main · English + Chinese](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/main.zip)**
 
@@ -42,7 +42,17 @@ Each card uses local rules to interpret the available model settings, task type,
 
 On **Menu search**, try **Use less**. The suggestion changes from `high` to `medium` and explains how your feedback affected it. Choose **Undo** to restore the original suggestion. **Just right** and **Use more** let you express a different preference on that card.
 
-Open **Token manager → Model review** to see a total or inspect usage by chat or topic. **By turn** shows individual outcomes. A turn can appear in both a chat and a topic, so adding those views would count it twice. High token usage alone cannot establish the best effort level, actual model routing or savings.
+## Shift history
+
+[Explore the chart with sample data](https://nickfast2025.github.io/agent-kanban/?lang=en#shifts) · Four turns across two chats show a change in effort followed by a change in model.
+
+![Gallery load time across two sample chats. Four turns form three stages using 68,170 tokens including cached input.](docs/shifts.en.png)
+
+Open **Token manager → Model review**. The chart in **Total** covers loaded turn reports. The total can also include chats with only an index count. Choose **By chat** to follow one window or **By topic** to follow selected turns across windows. Click a point to see the task and turn. **By turn** shows individual outcomes.
+
+Consecutive turns with the same model and effort form a stage. Stage totals include cached input by default. Exclude it to see uncached input plus output. A turn can appear in both a chat and a topic, so adding those views would count it twice.
+
+You can mark a change as **quota**, **task difficulty** or **other**. The local board saves the reason on the first turn of the new stage. This note never affects suggestions or switches your model. The chart shows recorded settings. It cannot confirm backend routing or savings.
 
 [Try the sample data and check the numbers](examples/README.md) · [Usage and data handling](docs/usage.md)
 

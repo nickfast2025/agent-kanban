@@ -1,6 +1,6 @@
 {
   "demo": true,
-  "version": "0.13.3",
+  "version": "0.14.0",
   "generated": "2025-04-18T09:00:00+00:00",
   "conversations": [
     {
@@ -332,8 +332,8 @@
           "label": "测试验证",
           "stamp": "2025-04-18T05:35:00+00:00",
           "index": 1,
-          "model": "Nova",
-          "effort": "xhigh",
+          "model": "Breeze",
+          "effort": "medium",
           "ended_at": "2025-04-18T05:35:00+00:00",
           "status": "completed",
           "input_tokens": 22426,
@@ -353,8 +353,8 @@
           "label": "实验结果解读",
           "stamp": "2025-04-18T06:03:00+00:00",
           "index": 2,
-          "model": "Nova",
-          "effort": "xhigh",
+          "model": "Breeze",
+          "effort": "medium",
           "ended_at": "2025-04-18T06:03:00+00:00",
           "status": "completed",
           "input_tokens": 8288,
@@ -389,7 +389,7 @@
           "stamp": "2025-04-16T04:37:00+00:00",
           "index": 1,
           "model": "Nova",
-          "effort": "xhigh",
+          "effort": "high",
           "ended_at": "2025-04-16T04:37:00+00:00",
           "status": "completed",
           "input_tokens": 13230,
@@ -569,6 +569,24 @@
   "pinned": [
     "sample-1",
     "sample-2"
+  ],
+  "shiftReasons": [
+    {
+      "thread": "sample-4",
+      "index": 3,
+      "reason": "difficulty",
+      "model": "Nova",
+      "effort": "xhigh",
+      "ended_at": "2025-04-18T00:00:00+00:00"
+    },
+    {
+      "thread": "sample-5",
+      "index": 1,
+      "reason": "quota",
+      "model": "Breeze",
+      "effort": "medium",
+      "ended_at": "2025-04-18T05:35:00+00:00"
+    }
   ],
   "tools": [
     {

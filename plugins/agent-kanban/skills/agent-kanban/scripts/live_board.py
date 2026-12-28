@@ -147,8 +147,17 @@ class Session:
                 if preview:
                     self.inspected.pop(tid,None)
                     session_view=self.selected_reports()
-                    answer.update(thread=tid,report=preview[2],periods=session_view["periods"],checkup=session_view["checkup"])
+                    answer.update(thread=tid,report=preview[2],periods=session_view["periods"],checkup=session_view["checkup"],
+                                  shiftReasons=session_view["shiftReasons"])
                 return answer
+            if action == "shift_reason":
+                selected = self.selected_reports()
+                model_review.record_shift(self.path.parent, selected, key, msg.get("fields"))
+                if selected is not self.data:
+                    self.data["shiftReasons"] = [r for r in selected["shiftReasons"]
+                                                 if r["thread"] in self.data["reports"]]
+                self.data["revision"] = secrets.token_hex(12)
+                return dict(shiftReasons=selected["shiftReasons"], revision=self.data["revision"])
             if action=="effort_vote":
                 model_review.record_effort(self.path.parent,self.data,key,msg.get("fields"))
                 self.data["revision"]=secrets.token_hex(12)
@@ -211,7 +220,8 @@ class Session:
                     self.inspected[key]=report
                 selected=self.selected_reports()
                 return {"report":report,"topics":self.data["topics"],"chatFeedback":self.data.get("chatFeedback",{}),"stories":self.data["stories"],"periods":selected["periods"],
-                        "checkup":selected["checkup"],"effortWeek":selected["effortWeek"]}
+                        "checkup":selected["checkup"],"effortWeek":selected["effortWeek"],
+                        "shiftReasons":selected["shiftReasons"]}
             if action in ("rate","import","remove_import","add_kind","remove_kind"):
                 token_hub.change(self.path.parent, self.data, action, key, msg.get("fields"))
                 token_hub.enrich(self.path.parent, self.data)

@@ -1,0 +1,58 @@
+#ah-workbench-02 .sh-panel{container-type:inline-size;scroll-margin-top:14px;min-width:0;color:var(--ah-ink);background:var(--ah-paper);border:1px solid var(--ah-edge);border-radius:14px;padding:clamp(12px,2cqw,20px);margin:14px 0;font-variant-numeric:tabular-nums}
+#ah-workbench-02 .sh-head,#ah-workbench-02 .sh-pages,#ah-workbench-02 .sh-line,#ah-workbench-02 .sh-line span{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ah-workbench-02 .sh-title{font-size:16px}
+#ah-workbench-02 .sh-head strong{margin-right:auto}
+#ah-workbench-02 .sh-head span{font-size:13px;font-weight:600}
+#ah-workbench-02 .sh-panel select{background:var(--ah-paper);color:var(--ah-ink);border:1px solid var(--ah-edge);border-radius:8px;padding:6px;font:inherit;font-size:13px;max-width:100%;cursor:pointer}
+#ah-workbench-02 .sh-panel [data-shift-filter]{max-width:52%}
+#ah-workbench-02 .sh-line{gap:6px 16px;margin:12px 0;color:var(--ah-sub);font-size:12px;overflow-wrap:anywhere}
+#ah-workbench-02 .sh-line b{color:var(--ah-forest);margin-right:auto;font-size:13px}
+#ah-workbench-02 .sh-line i{width:9px;height:9px;border-radius:50%}
+#ah-workbench-02 .sh-graph{padding:12px 15px 36px 62px}
+#ah-workbench-02 .sh-plot{position:relative}
+#ah-workbench-02 .sh-grid{position:absolute;left:0;width:100%;height:1px;background:var(--ah-edge)}
+#ah-workbench-02 .sh-grid span,#ah-workbench-02 .sh-ticks span,#ah-workbench-02 .sh-gap{position:absolute;color:var(--ah-sub);font-size:12px}
+#ah-workbench-02 .sh-grid span{white-space:nowrap;width:max-content;right:calc(100% + 10px);transform:translateY(-50%)}
+#ah-workbench-02 .sh-ticks span{white-space:nowrap;top:calc(100% + 9px);transform:translateX(-50%)}
+#ah-workbench-02 .sh-ticks em{display:none}
+@container(min-width:680px){
+#ah-workbench-02 .sh-ticks span:first-child:not(:only-child){transform:none}
+#ah-workbench-02 .sh-ticks span:last-child:not(:only-child){transform:translateX(-100%)}
+#ah-workbench-02 .sh-ticks em{display:inline-block;max-width:clamp(70px,16cqw - 39px,115px);overflow:hidden;vertical-align:bottom;text-overflow:ellipsis;font-style:normal}
+}
+#ah-workbench-02 .sh-plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ah-workbench-02 .sh-plot [role=slider]{position:absolute;inset:-9px 0;cursor:crosshair}
+#ah-workbench-02 .sh-plot [role=slider]:focus-visible{outline:2px solid var(--ah-info);outline-offset:6px;border-radius:4px}
+#ah-workbench-02 .sh-mark{position:absolute;transform:translate(-50%,-50%);background:currentColor;border-radius:100%;width:8px;height:8px;box-shadow:0 0 0 1.5px var(--ah-paper)}
+#ah-workbench-02 .sh-mark.different{border-radius:2px;transform:translate(-50%,-50%) rotate(45deg)}
+#ah-workbench-02 .sh-mark.picked{width:10px;height:10px;box-shadow:0 0 0 2px var(--ah-paper),0 0 0 4px currentColor;z-index:1;pointer-events:none}
+#ah-workbench-02 .sh-guide{position:absolute;inset-block:0;border-left:1px dashed var(--ah-sub)}
+#ah-workbench-02 .sh-gap{bottom:0;transform:translateX(-50%);color:var(--ah-mid)}
+#ah-workbench-02 .sh-pick{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:11px 14px;background:var(--ah-pale);border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+#ah-workbench-02 .sh-pick b{color:var(--ah-forest);font-size:14px}
+#ah-workbench-02 .sh-pick small{grid-column:1/-1;color:var(--ah-forest);font-size:12px}
+#ah-workbench-02 .sh-caption,#ah-workbench-02 .sh-breakdown{font-size:12px;color:var(--ah-sub);margin:8px 0 18px}
+#ah-workbench-02 .sh-pages{font-size:12px;color:var(--ah-sub)}
+#ah-workbench-02 .sh-pages button.ah-action{padding:4px 6px;min-height:28px}
+#ah-workbench-02 .sh-row{display:flex;align-items:center;gap:10px;min-height:54px;border-top:1px solid var(--ah-edge);padding:5px 8px}
+#ah-workbench-02 .sh-head+.sh-row{margin-top:9px}
+#ah-workbench-02 .sh-row button{flex:1;min-width:0;display:grid;align-items:center;grid-template-columns:minmax(0,1fr) auto;text-align:left;gap:3px 12px;font-size:13px;overflow-wrap:anywhere}
+#ah-workbench-02 .sh-row strong{grid-column:2;grid-row:1/3;font-size:14px}
+#ah-workbench-02 .sh-row small{color:var(--ah-sub);font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#ah-workbench-02 .sh-row.sh-on,#ah-workbench-02 .sh-row:hover{background:var(--ah-trim);border-radius:7px}
+#ah-workbench-02 .sh-row.sh-on{box-shadow:inset 3px 0 var(--ah-forest)}
+#ah-workbench-02 .sh-row [data-shift-reason]{width:116px;max-width:35%;font-size:12px}
+#ah-workbench-02 .sh-panel:has([data-shift-reason]) .sh-row:not(:has([data-shift-reason])){padding-right:134px}
+#ah-workbench-02 .sh-breakdown{margin:10px 0 0;line-height:1.7}
+#ah-workbench-02 .sh-explain summary{color:var(--ah-forest);cursor:pointer;font-size:12px;margin-top:9px}
+@container(max-width:510px){
+#ah-workbench-02 .sh-panel [data-shift-filter]{order:3;width:100%;max-width:100%}
+#ah-workbench-02 .sh-row{flex-wrap:wrap;gap:5px;padding:9px 7px}
+#ah-workbench-02 .sh-row button{flex:1 0 100%}
+#ah-workbench-02 .sh-panel:has([data-shift-reason]) .sh-row:not(:has([data-shift-reason])){padding-right:7px}
+#ah-workbench-02 .sh-row [data-shift-reason]{width:auto;max-width:100%;padding:4px 6px}
+#ah-workbench-02 .sh-pick{display:block;padding:9px}
+#ah-workbench-02 .sh-pick b,#ah-workbench-02 .sh-pick small{display:block;margin-top:3px}
+#ah-workbench-02 .sh-head span{font-size:12px}
+#ah-workbench-02 .sh-graph{padding-left:54px}
+}

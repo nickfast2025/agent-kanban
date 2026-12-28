@@ -1,4 +1,4 @@
-# Agent Kanban v0.13.3 · Offline demo / 离线演示
+# Agent Kanban v0.14.0 · Offline demo / 离线演示
 
 **English and Simplified Chinese are included in the same download.**
 
@@ -14,6 +14,14 @@ The board starts in your browser’s language when supported. Choose **English**
 2. **Follow a topic.** In **Topics**, find **Menu search** and select **Timeline & details**. Four turns from two chats follow the bug through mobile testing. Try **Edit** and then **View source**. The original exchange stays intact.
 3. **Adjust the suggestion.** Select **Use less**. The card explains why the next suggestion changes from `high` to `medium`. Select **Undo** to restore it. The board never changes your model settings.
 4. **Check usage.** Open **Token manager → Model review**. The six sample chats total **160,880 tokens**. The **Menu search** topic covers **43,781** of those tokens. Both counts include cached input.
+5. **Trace an effort change.** In **By topic**, open **Shift history** for **Gallery load time**. Click a point to see the task and turn. Four turns form three stages because the last two share the same model and effort. Try editing a reason. This note leaves the suggestion unchanged.
+
+| Stage | Reason for change | Tokens including cache | Tokens excluding cache |
+| --- | --- | ---: | ---: |
+| Nova · high | Starting setting | 13,841 | 4,561 |
+| Nova · xhigh | Task difficulty | 22,504 | 6,504 |
+| Breeze · medium | Quota | 31,825 | 5,885 |
+| **Total** | | **68,170** | **16,950** |
 
 The data is fictional. The page already includes the examples in `sample-data.json`. You can inspect the file without importing it. Reload to reset changes. Use **Feedback** to draft a message. Nothing is posted automatically.
 
@@ -27,5 +35,13 @@ The data is fictional. The page already includes the examples in `sample-data.js
 2. **追踪同一主题。** 在「按主题」里找到「菜单搜索」，点「脉络与详情」。这里串起了两个窗口里的四轮讨论，一直追踪到手机端验证。试试「微调」，再点「查看原文」，原始问答保持不变。
 3. **调整换挡建议。** 点「再省一点」，卡片会解释下次为什么建议从 `high` 降到 `medium`。点「撤销」即可恢复。看板不会更改你的模型设置。
 4. **核对用量。** 打开「Token 管家 → 模型复盘」。六条示例对话合计 **160,880 个 Token**，其中「菜单搜索」主题占 **43,781 个**。两项均含缓存输入。
+5. **回看换挡轨迹。** 在「按主题」里打开「相册首屏性能」的「换挡轨迹」。点折线上的点，查看对应的任务和轮次。最后两轮的模型和推理档位相同，所以四轮分为三个阶段。试着修改换挡原因，推荐会保持不变。
+
+| 阶段 | 换挡原因 | 含缓存输入的 Token | 扣除缓存输入的 Token |
+| --- | --- | ---: | ---: |
+| Nova · high | 起始配置 | 13,841 | 4,561 |
+| Nova · xhigh | 任务难度 | 22,504 | 6,504 |
+| Breeze · medium | 额度 | 31,825 | 5,885 |
+| **合计** | | **68,170** | **16,950** |
 
 演示数据均为虚构。网页已内置示例，`sample-data.json` 供单独查看，无需导入。刷新页面即可还原。点「留言合作」可以起草反馈，页面不会自动发送。

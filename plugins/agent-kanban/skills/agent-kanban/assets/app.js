@@ -96,10 +96,11 @@ function restore(){
  if(!inline){
   const hash=location.hash.slice(1);
   const map={monitor:'overview',models:'models',checkup:'tokens',find:'recent',topics:'topics',clarify:'preferences',
-    intent:'preferences',multi:'multi',deepseek:'multi',usage:'models',chats:'models',themes:'models',home:'home'};
+    intent:'preferences',multi:'multi',deepseek:'multi',usage:'models',chats:'models',themes:'models',shifts:'models',home:'home'};
   if(Object.hasOwn(map,hash)&&(hash!=='topics'||data.live))navigate(map[hash]);
   if(hash==='chats')review.tab='chat';
   if(hash==='themes')review.tab='topic';
+  if(hash==='shifts'&&data.demo){review.tab='topic';state.usageTopic='custom:sample-2'}
   if(hash==='deepseek')state.tool='claude';
   if(hash.startsWith('project=')){
    const project=hash.slice(8).split('&')[0];
@@ -108,6 +109,7 @@ function restore(){
   }
  }
  render();
+ if(!inline&&location.hash==='#shifts')el.querySelector('.sh-panel')?.scrollIntoView({block:'start'});
  if(!inline&&data.live&&location.hash==='#intent')intentExample(el.querySelector('[data-intent-quick]'));
 }
 el.addEventListener('change',e=>{
@@ -137,7 +139,7 @@ el.addEventListener('input',e=>{
  el.querySelector('[data-chats]').innerHTML=conversations();
 });
 const delegatedActions=[
- ['library-',libraryAction],['review-',reviewAction],['intent-',intentAction],['hc-',healthAction],
+ ['library-',libraryAction],['review-',reviewAction],['shift-',shiftPanel.action],['intent-',intentAction],['hc-',healthAction],
  ['topic-',(op,b)=>topicAction(op,b)],['mt-',(op,b)=>multiAction(op,b)]
 ];
 el.addEventListener('click',async e=>{

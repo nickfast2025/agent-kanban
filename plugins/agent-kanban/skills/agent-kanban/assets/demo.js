@@ -151,6 +151,10 @@ async function write(action,key,fields){
  const at=data.board.findIndex(c=>c.key===key);
  try{
   switch(action){
+   case 'shift_reason':
+    data.shiftReasons=(data.shiftReasons||[]).filter(x=>x.thread!==key||x.index!==fields.index);
+    if(fields.reason!=='clear')data.shiftReasons.push({thread:key,...fields});
+    return true;
    case 'topic_preview':topicUI.preview={thread:key,preview:data.reports[key]};return true;
    case 'topic_add':samplePart(key,fields);break;
    case 'effort_vote':

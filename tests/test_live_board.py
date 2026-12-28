@@ -131,6 +131,35 @@ class LiveBoardTests(unittest.TestCase):
             self.brief.assert_not_called()
             self.assertFalse(self.path.parent.exists())
 
+    def test_shift_reason_is_persisted_without_chat_text_or_identifier(self):
+        fields = dict(index=1, model="fixture", effort="high", ended_at="", reason="quota")
+        with self.board():
+            current = self.request()
+            self.assertEqual(current["shiftReasons"], [])
+            self.request("shift_reason", key=self.uid, fields=fields, revision=current["revision"], expected=400)
+            inspected = self.request("analyze", key=self.uid, revision=current["revision"])
+            self.assertEqual(inspected["shiftReasons"], [])
+            saved = self.request("shift_reason", key=self.uid, fields=fields, revision=current["revision"])
+            self.assertEqual(saved["shiftReasons"], [dict(fields, thread=self.uid)])
+            self.request("shift_reason", key=self.uid, fields=fields, revision=current["revision"], expected=400)
+            self.assertEqual(self.request()["shiftReasons"], [])  # unpinned, hidden on fresh page load
+        content = (self.path.parent / "tokens.sqlite3").read_bytes()
+        for text in (self.uid, self.chat["title"], fields["model"]):
+            self.assertNotIn(text.encode(), content)
+        with self.board():
+            rev = self.request()["revision"]
+            inspected = self.request("analyze", key=self.uid, revision=rev)
+            self.assertEqual(inspected["shiftReasons"], [dict(fields, thread=self.uid)])
+            pinned = self.request("pin", key=self.uid, revision=rev)
+            self.assertEqual(pinned["shiftReasons"], inspected["shiftReasons"])
+            changed = self.request("shift_reason", key=self.uid, fields=dict(fields, reason="difficulty"),
+                                   revision=pinned["revision"])
+            self.assertEqual(changed["shiftReasons"], [dict(fields, thread=self.uid, reason="difficulty")])
+            after = self.request("refresh")
+            self.assertEqual(after["shiftReasons"], changed["shiftReasons"])
+            self.request("shift_reason", key=self.uid, fields=dict(fields, reason="clear"), revision=after["revision"])
+            self.assertEqual(self.request("refresh")["shiftReasons"], [])
+
     def test_tracking_latest_turns_without_comparison_controls(self):
         import project_split
         sample=dict(summary="已验证",next="",state="active",evidence="第 1 轮",saved=None,index=1,name="Alpha")

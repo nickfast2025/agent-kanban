@@ -35,7 +35,7 @@ def sample():
     for n, row in enumerate(examples, 1):
         tid = f"sample-{n}"
         key = "pin:" + tid
-        model = "Nova" if n < 6 else "Breeze"
+        model = "Breeze" if n in (5, 6) else "Nova"
         timeline, checks, turns, counts = [], [], {}, Counter()
         for i, case in enumerate(row["turns"], 1):
             ago, topic, label, stage, summary, question, answer, effort, fresh, cache, out, *vote = case
@@ -80,6 +80,11 @@ def sample():
             part["id"] = f"piece-{i}-{j}"
         data["topics"].append(dict(key=f"custom:sample-{i}", name=name, parts=parts,
                                    state=("done","waiting","active","done")[i-1]))
+    data["shiftReasons"] = []
+    for source, index, reason in [("sample-4", 3, "difficulty"), ("sample-5", 1, "quota")]:
+        turn = data["reports"][source]["timeline"][index - 1]
+        data["shiftReasons"].append(dict(thread=source, index=index, reason=reason,
+                                         model=turn["model"], effort=turn["effort"], ended_at=turn["ended_at"]))
     data["periods"] = periods.summarize(data["reports"], now=NOW)
     return data
 
@@ -121,8 +126,15 @@ def render_site():
     meta = (
         '<meta name="referrer" content="no-referrer">'
         '<meta name="description" content="Try Agent Kanban with fictional Codex chats. '
-        'Explore cross-chat timelines and reasoning effort suggestions. '
-        '在线体验 Codex 聊天脉络与模型换挡建议，无需下载或登录。">'
+        'Explore reasoning effort suggestions, shift history and cross-chat timelines. '
+        '在线体验 Codex 换挡建议、换挡轨迹与聊天脉络，无需下载或登录。">'
+        '<meta property="og:type" content="website">'
+        '<meta property="og:title" content="Agent Kanban for Codex | Reasoning effort and chat timelines">'
+        '<meta property="og:description" content="Trace model and effort changes across chats. '
+        'See token use at each stage and get a suggestion for the next task. You decide whether to switch.">'
+        '<meta property="og:url" content="https://nickfast2025.github.io/agent-kanban/">'
+        '<meta property="og:image" content="https://nickfast2025.github.io/agent-kanban/en/preview.png">'
+        '<meta name="twitter:card" content="summary_large_image">'
         '<link rel="canonical" href="https://nickfast2025.github.io/agent-kanban/">'
         '<style>#ah-workbench-02 .sample-bar a{color:inherit;margin-inline-start:auto;'
         'white-space:nowrap;text-underline-offset:3px}</style>'
@@ -153,8 +165,8 @@ def build():
             rows.append({**message, **t, "outcome": info["outcome"], "cause": info["cause"]})
         conversations.append(dict(id=r["id"], title=r["title"], folder=r["folder"],
                                   status=r["exampleCard"]["state"], usage=report["usage"], turns=rows))
-    export = dict(demo=True, version="0.13.3", generated=data["generated"], conversations=conversations,
-                  topics=data["topics"], pinned=data["pins"],
+    export = dict(demo=True, version="0.14.0", generated=data["generated"], conversations=conversations,
+                  topics=data["topics"], pinned=data["pins"], shiftReasons=data["shiftReasons"],
                   tools=[dict(tool="Claude Code", model="DeepSeek", minutes_ago=45, uncached_input=680,
                               cached_input=320, output=220)])
     (HERE / "sample-data.json").write_text(json.dumps(export, ensure_ascii=False, indent=2)+"\n",encoding="utf-8",newline="\n")

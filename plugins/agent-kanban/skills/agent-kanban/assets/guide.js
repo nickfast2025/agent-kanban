@@ -49,6 +49,7 @@
    '<h3>'+tr('2　试试换挡反馈','2. Try effort feedback')+'</h3><p>'+tr('这次用的是 high。点一下你的感受，看看下次建议怎么变。','This example used high effort. Choose how it felt to see the suggestion for next time.')+'</p>'+
    '<div class="guide-options" role="group" aria-label="'+tr('模拟档位反馈','Sample effort feedback')+'">'+voteButtons().map(([k,v])=>button('vote',v,'data-vote="'+k+'"')).join('')+
    button('reset',tr('重置','Reset'))+'</div><div data-demo-result aria-live="polite"></div>'+
+   '<h3>'+tr('3　看换挡轨迹','3. Read shift history')+'</h3><p>'+tr('在「模型复盘」或卡片详情里点折线，查看当轮任务。每次换模型或档位都另起一段。你可以在新阶段标记额度限制、任务难度或其他原因。','Select a point in Model review or card details to inspect a turn. A new model or effort level starts a stage. Optionally mark quota, task difficulty or another reason.')+'</p>'+
    '<p>'+tr('演示不会保存反馈或切换模型。实际使用时，可在「Token 管家 → 逐轮记录」查看逐轮依据和用量。','This example never saves feedback or changes your model. Open Token manager → By turn for evidence and usage details.')+'</p>';
  }
  function community(){

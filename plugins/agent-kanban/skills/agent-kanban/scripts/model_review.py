@@ -11,6 +11,7 @@ import token_hub
 from thread_stats import parse_ended_at
 
 LEVELS=("low","medium","high","xhigh","ultra")
+SHIFT_REASONS = ("quota", "difficulty", "other")
 ROUTINE={
     "GPU 租赁咨询":"备选平台查询，保留配置、价格出处和库存核实步骤。",
     "GPU 选型与预算":"先估配置与时长，保留预算假设和硬件兼容性核对。",
@@ -78,26 +79,69 @@ def _identity(thread,t):
 
 def _feedback(root):
     if not (root/"tokens.sqlite3").is_file():
-        return {}
+        return {}, {}
     with closing(token_hub.connect(root)) as db:
-        if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='model_feedback'").fetchone():
-            return {}
-        return {k:(vote,reason) for k,vote,reason in db.execute("SELECT sample,outcome,cause FROM model_feedback")
-                if vote in OUTCOMES and reason in (None,*CAUSES)}
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        votes, shifts = {}, {}
+        if "model_feedback" in tables:
+            votes = {k:(vote,reason) for k,vote,reason in db.execute("SELECT sample,outcome,cause FROM model_feedback")
+                     if vote in OUTCOMES and reason in (None,*CAUSES)}
+        if "shift_reasons" in tables:
+            shifts = {k:r for k,r in db.execute("SELECT sample,reason FROM shift_reasons") if r in SHIFT_REASONS}
+        return votes, shifts
+
+
+def _shift_target(thread, turn):
+    return dict(thread=thread, index=turn["index"], model=turn.get("model") or "",
+                effort=turn.get("effort") or "", ended_at=turn.get("ended_at") or "")
+
+
+def record_shift(root, data, thread, fields):
+    """A reason belongs to the destination turn, shared by any views containing it."""
+    if not isinstance(fields, dict) or fields.get("reason") not in (*SHIFT_REASONS, "clear"):
+        raise ValueError("请选择操作")
+    index = fields.get("index")
+    timeline = data["reports"].get(thread, {}).get("timeline", [])
+    matches = [t for t in timeline if t.get("index") == index]
+    if type(index) is not int or index < 1 or len(matches) != 1 or matches[0].get("status") != "completed":
+        raise ValueError("这段脉络已经变化，请刷新后重试。")
+    turn = matches[0]
+    target = _shift_target(thread, turn)
+    if (target["model"].strip().lower() in ("", "unknown", "auto", "default", "mixed", "none")
+            or target["effort"] not in ("none", "minimal", *LEVELS)):
+        raise ValueError("这段脉络已经变化，请刷新后重试。")
+    for attr in ("model", "effort", "ended_at"):
+        value = fields.get(attr)
+        if ("" if value is None else value) != target[attr]:
+            raise ValueError("这段脉络已经变化，请刷新后重试。")
+    # A topic can begin a new stage on turn one of a different chat. Use the
+    # server's report to identify the turn, never a supplied digest or free text.
+    sample, reason = _identity(thread, turn), fields["reason"]
+    with closing(token_hub.connect(root, True)) as db, db:
+        if reason == "clear":
+            db.execute("DELETE FROM shift_reasons WHERE sample=?", (sample,))
+        else:
+            db.execute("INSERT OR REPLACE INTO shift_reasons VALUES (?,?)", (sample, reason))
+    reasons = [r for r in data["shiftReasons"] if (r["thread"], r["index"]) != (thread, index)]
+    if reason != "clear":
+        reasons.append(dict(target, reason=reason))
+    data["shiftReasons"] = reasons
 
 
 def populate(root,data):
     result={}
     data["checkup"]=result
+    data["shiftReasons"] = []
     try:
-        feedback=_feedback(root)
+        feedback, shifts = _feedback(root)
     except (OSError,sqlite3.Error,ValueError):
         data["warnings"].append("模型体检的完成反馈暂不可读。")
-        feedback={}
+        feedback, shifts = {}, {}
     for thread,rep in data.get("reports",{}).items():
         activities=rep.get("activities",{})
         hints=rep.get("assessmentHints",{})
         rows={}
+        reasons = {}
         for turn in rep.get("timeline",[]):
             index=turn.get("index")
             if type(index) is not int or index<=0 or turn.get("status")!="completed":
@@ -106,12 +150,15 @@ def populate(root,data):
                 rows[index]=None
                 continue
             key=_identity(thread,turn)
+            if key in shifts:
+                reasons[index] = dict(_shift_target(thread, turn), reason=shifts[key])
             label=activities.get(str(index))
             flags=hints.get(str(index),[])
             vote,cause=feedback.get(key,(None,None))
             rows[index]=dict(index=index,sample=key,outcome=vote,cause=cause,
                              **review(turn,label,flags,vote,cause))
         result[thread]=[r for r in rows.values() if r]
+        data["shiftReasons"].extend(reason for index, reason in reasons.items() if rows[index])
     data["effortWeek"]=weekly(root,data)
 
 

@@ -21,7 +21,7 @@ function applyResponse(action,key,value){
  if(action==='split_preview'){splitDraft=value;return}
  if(action==='topic_preview'){topicUI.preview=value;return}
  if(action==='topic_add')topicUI.open=value.selected;
- for(const field of ['revision','topics','stories','periods','checkup','chatFeedback']){
+ for(const field of ['revision','topics','stories','periods','checkup','chatFeedback','shiftReasons']){
   if(Object.hasOwn(value,field))data[field]=value[field];
  }
  if(value.report){
@@ -59,6 +59,7 @@ async function syncTurns(){
   const rep=result.report;
   data.reports[c.thread]=rep;data.periods=result.periods;data.checkup=result.checkup;
   if(result.topics)data.topics=result.topics;
+  if(result.shiftReasons)data.shiftReasons=result.shiftReasons;
   if(result.chatFeedback)data.chatFeedback=result.chatFeedback;
   review.cache=null;
   if(result.stories)data.stories=result.stories;
