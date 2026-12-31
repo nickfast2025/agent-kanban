@@ -1,6 +1,6 @@
 {
   "name": "agent-kanban",
-  "version": "0.14.0",
+  "version": "0.15.0",
   "description": "Bilingual Codex board for timelines and reasoning effort suggestions. 中英文看板，串起聊天脉络，查看模型换挡建议。",
   "skills": "./skills/",
   "interface": {

@@ -1,4 +1,4 @@
-# Agent Kanban Lite + Pro · Offline demo / 离线演示
+# Agent Kanban v0.15.0 · Lite + Pro · Offline demo / 离线演示
 
 **English and Simplified Chinese are included in the same download.**
 

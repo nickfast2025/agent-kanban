@@ -1,12 +1,12 @@
 # Agent Kanban
 
-[简体中文](README.zh-CN.md) · English · **Lite preview** · [MIT License](LICENSE)
+[简体中文](README.zh-CN.md) · English · **v0.15.0** · [MIT License](LICENSE)
 
 **Flights in one Codex chat, hotels in another, sightseeing in a third. Where did you leave your trip plan?**
 
 Bring the turns you need into **Seven days in Japan**. Follow each decision in order and open the original exchange. Leave the unrelated expense report in the flights chat.
 
-[Download the preview branch](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/feature/lite.zip) · [Watch Lite in action](docs/trip.en.gif) · [Try the published Pro demo](https://nickfast2025.github.io/agent-kanban/?lang=en&mode=pro)
+[Try Lite](https://nickfast2025.github.io/agent-kanban/?lang=en&mode=lite) · [Try Pro](https://nickfast2025.github.io/agent-kanban/?lang=en&mode=pro) · [Download the project](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/main.zip)
 
 ![Link a luggage question to a trip, rate an effort setting and compare topic usage with the three original chats](docs/trip.en.gif)
 

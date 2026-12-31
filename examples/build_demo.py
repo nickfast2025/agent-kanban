@@ -135,8 +135,8 @@ def render_site():
     meta = (
         '<meta name="referrer" content="no-referrer">'
         '<meta name="description" content="Try Agent Kanban with fictional Codex chats. '
-        'Explore reasoning effort suggestions, shift history and cross-chat timelines. '
-        '在线体验 Codex 换挡建议、换挡轨迹与聊天脉络，无需下载或登录。">'
+        'Plan a trip across chats in Lite or explore model changes in Pro. '
+        '用普通版跨窗口整理旅行计划，切换专业版查看换挡轨迹。">'
         '<meta property="og:type" content="website">'
         '<meta property="og:title" content="Agent Kanban for Codex | Reasoning effort and chat timelines">'
         '<meta property="og:description" content="Trace model and effort changes across chats. '
@@ -174,7 +174,7 @@ def build():
             rows.append({**message, **t, "outcome": info["outcome"], "cause": info["cause"]})
         conversations.append(dict(id=r["id"], title=r["title"], folder=r["folder"],
                                   status=r["exampleCard"]["state"], usage=report["usage"], turns=rows))
-    export = dict(demo=True, version="0.14.0", generated=data["generated"], conversations=conversations,
+    export = dict(demo=True, version="0.15.0", generated=data["generated"], conversations=conversations,
                   topics=data["topics"], pinned=data["pins"], shiftReasons=data["shiftReasons"],
                   tools=[dict(tool="Claude Code", model="DeepSeek", minutes_ago=45, uncached_input=680,
                               cached_input=320, output=220)])

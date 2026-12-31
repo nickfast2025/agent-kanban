@@ -1,12 +1,12 @@
 # Agent Kanban
 
-简体中文 · [English](README.md) · **Lite 预览版** · [MIT 许可证](LICENSE)
+简体中文 · [English](README.md) · **v0.15.0** · [MIT 许可证](LICENSE)
 
 **机票、酒店、景点，分散在三个 Codex 窗口。出发前，还要挨个翻吗？**
 
 用 Agent Kanban 把它们放进「日本七日游」。按时间回看每个决定，点开就能核对当时的问答。同一窗口里顺便聊到的出差报销，可以留在原处。
 
-[下载本分支](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/feature/lite.zip) · [普通版动图](docs/trip.gif) · [已上线的专业版](https://nickfast2025.github.io/agent-kanban/?lang=zh-CN&mode=pro)
+[在线体验普通版](https://nickfast2025.github.io/agent-kanban/?lang=zh-CN&mode=lite) · [在线体验专业版](https://nickfast2025.github.io/agent-kanban/?lang=zh-CN&mode=pro) · [下载完整项目](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/main.zip)
 
 ![从三个窗口整理旅行计划，评价换挡效果，核对窗口和主题的用量](docs/trip.gif)
 

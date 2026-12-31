@@ -90,7 +90,7 @@ def _lookup(thread_id):
         raise ValueError("Codex 未返回线程信息或查询超时。")
 
     try:
-        call("initialize", {"clientInfo": {"name": "handoff_stats", "version": "0.14.0"}}, 1)
+        call("initialize", {"clientInfo": {"name": "handoff_stats", "version": "0.15.0"}}, 1)
         call("initialized", {})
         data = call("thread/read", {"threadId": thread_id, "includeTurns": False}, 2)
         thread = data.get("thread") or {}
