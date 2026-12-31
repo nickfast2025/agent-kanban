@@ -68,10 +68,19 @@ class OfflineDemoTest(unittest.TestCase):
     def test_lite_trip_includes_three_chats_but_excludes_unlinked_turns(self):
         demo = build_demo.sample()["travel"]
         topic = demo["topics"][0]
-        self.assertEqual(demo["sampleEnglish"][topic["name"]], "Seven days in Japan")
+        self.assertEqual(topic["name"], "成都旅行")
+        self.assertEqual(demo["sampleEnglish"][topic["name"]], "Chengdu trip")
         turns = [(part["thread"], i) for part in topic["parts"] for i in part["indexes"]]
-        self.assertEqual(len(turns), 5)
-        self.assertEqual(len(set(t for t, _ in turns)), 3)
+        self.assertEqual(turns, [(f"sample-trip-{i}", 1) for i in (1, 2, 3)])
+        original = [demo["reports"][t]["examples"][i] for t, i in turns]
+        self.assertEqual([r["phase"] for r in original], ["机票", "景点", "酒店"])
+        self.assertEqual([r["stamp"] for r in original], sorted(r["stamp"] for r in original))
+        self.assertIn("09:30", original[0]["final"])
+        self.assertIn("第二天上午", original[1]["final"])
+        self.assertIn("下午两点", original[2]["final"])
+        self.assertIn("2 PM", demo["sampleEnglish"][original[2]["final"]])
+        self.assertNotIn(("sample-trip-3", 2), turns)
+        self.assertEqual(demo["reports"]["sample-trip-3"]["timeline"][1]["total_tokens"], 1390)
         self.assertNotIn(("sample-trip-1", 2), turns)
         self.assertEqual(sum(r["usage"]["total_tokens"] for r in demo["reports"].values()), 25100)
         self.assertEqual(sum(demo["reports"][t]["timeline"][i-1]["total_tokens"] for t,i in turns), 23010)

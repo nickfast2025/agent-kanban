@@ -76,7 +76,7 @@ def sample(travel=False):
     data["recent"].sort(key=lambda x: x["updated"], reverse=True)
     data["history"].sort(key=lambda x: x["saved"], reverse=True)
     if travel:
-        data["topics"] = [dict(key="custom:trip", name="日本七日游", parts=groups["日本七日游"], state="active")]
+        data["topics"] = [dict(key="custom:trip", name="成都旅行", parts=groups["成都旅行"], state="active")]
         for j, part in enumerate(data["topics"][0]["parts"]):
             part["id"] = f"trip-{j}"
         data["periods"] = periods.summarize(data["reports"], now=NOW)
@@ -135,8 +135,8 @@ def render_site():
     meta = (
         '<meta name="referrer" content="no-referrer">'
         '<meta name="description" content="Try Agent Kanban with fictional Codex chats. '
-        'Plan a trip across chats in Lite or explore model changes in Pro. '
-        '用普通版跨窗口整理旅行计划，切换专业版查看换挡轨迹。">'
+        'Plan a Chengdu trip across chats in Lite or explore model changes in Pro. '
+        '用普通版跨窗口整理成都旅行计划，切换专业版查看换挡轨迹。">'
         '<meta property="og:type" content="website">'
         '<meta property="og:title" content="Agent Kanban for Codex | Reasoning effort and chat timelines">'
         '<meta property="og:description" content="Trace model and effort changes across chats. '

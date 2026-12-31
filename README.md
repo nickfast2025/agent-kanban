@@ -2,23 +2,23 @@
 
 [简体中文](README.zh-CN.md) · English · **v0.15.0** · [MIT License](LICENSE)
 
-**Flights in one Codex chat, hotels in another, sightseeing in a third. Where did you leave your trip plan?**
+**Three Codex chats for one trip to Chengdu. What time was hotel check-in?**
 
-Bring the turns you need into **Seven days in Japan**. Follow each decision in order and open the original exchange. Leave the unrelated expense report in the flights chat.
+Open **Chengdu trip** in Agent Kanban and select **Chat C · Hotel**. The original reply says “Check-in starts at 2 PM. You can leave your bags at the hotel if you arrive early.” Your flight and panda visit are on the same timeline.
 
 [Try Lite](https://nickfast2025.github.io/agent-kanban/?lang=en&mode=lite) · [Try Pro](https://nickfast2025.github.io/agent-kanban/?lang=en&mode=pro) · [Download the project](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/main.zip)
 
-![Link a luggage question to a trip, rate an effort setting and compare topic usage with the three original chats](docs/trip.en.gif)
+![Chengdu trip in Lite. Read the hotel reply, link a question about bags after checkout, rate an effort setting and check token usage](docs/trip.en.gif)
 
-## Try Lite with a trip to Japan
+## Try Lite with a trip to Chengdu
 
 Unzip the project and open **demo.html**. The demo needs no installation, login or API key. It uses fictional chats and cannot read your local history. Select **Reset demo** to start over.
 
-1. **My topics** — Open **Link more turns** in **Seven days in Japan**. Check just the luggage storage question and click **Link selected turns**. The timeline grows from five turns to six. Click any entry to read the original exchange.
-2. **Effort advice** — Try **Plan with constraints** to balance the weather, train times and a return flight. Choose **Make a list** for a simple checklist. Set the reasoning effort in Codex yourself. Then choose the level you tried and rate the result. Your rating informs the next suggestion for this topic. You can undo it.
+1. **My topics** — Select the three cards to see the original replies about the 09:30 flight, pandas on day two and 2 PM check-in. Choose **Link more turns**, check only the question about bags after checkout, then choose **Link selected turns**. The timeline grows from three turns to four. The unrelated expense question stays in its own chat.
+2. **Effort advice** — Try **Plan with constraints** to coordinate flights, check-in and the panda visit. Choose **Make a list** for a simple checklist. Set the reasoning effort in Codex yourself. Then choose the level you tried and rate the result. Your rating informs the next suggestion for this topic. You can undo it.
 3. **Token usage** — Tokens measure how much content the AI processes. The three chats total **25,100** tokens. Linking the luggage question changes the trip from **23,010** to **24,400** tokens. The overall total stays put. Each turn counts once per topic. Topics can overlap.
 
-To start from scratch, choose **New topic** and type “Japan trip”. The board suggests matches using titles, loaded turns and keywords. Pick turns from several chats and confirm them together.
+To start from scratch, choose **New topic** and type “Chengdu itinerary”. The board suggests matches using titles, loaded turns and keywords. Pick turns from several chats and confirm them together.
 
 ## One installation, two views
 
@@ -26,7 +26,7 @@ Lite opens first. Switch to Pro at the top. Both support English and Simplified 
 
 | Lite | Pro |
 | --- | --- |
-| Follow one trip across three chats | Follow a fix through testing and rework |
+| Follow a Chengdu trip across three chats | Follow a fix through testing and rework |
 | Choose effort for the next task and rate the result | Investigate outcomes and model or effort changes |
 | See overall, per-chat and per-topic totals | Inspect individual turns, cache usage and shift history |
 

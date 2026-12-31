@@ -86,19 +86,21 @@ const lite=(()=>{
  }
  function welcome(){
   return '<div class="lt-empty">'+ico('book')+'<h2>'+tr('把几个窗口里的同一件事放到一起','Bring one topic together across chats')+'</h2><p>'+
-   tr('比如新建「日本七日游」，从不同窗口选出机票、酒店和景点。随时点开原文，聊天记录保持不变。','Create “Seven days in Japan” and link flights, hotels and sights from different chats. You can always go back to the original.')+'</p>'+
+   tr('比如新建「成都旅行」，从不同窗口选出机票、景点和酒店。随时点开原文，聊天记录保持不变。','Create “Chengdu trip” and link flights, sights and hotels from different chats. You can always go back to the original.')+'</p>'+
    (data.recent.length?control('create',tr('创建第一个主题','Create my first topic'),'','ah-action ah-go'):meta(tr('暂时没有最近对话。请先在 Codex 聊几句，再点刷新。','No recent chats yet. Start a Codex chat, then refresh.')))+'</div>';
  }
  const countText=u=>tr(u.sources+' 个窗口 · '+(u.count+u.missing)+' 轮对话',u.sources+(u.sources===1?' chat':' chats')+' · '+(u.count+u.missing)+' turns');
  function timeline(t){
   const rows=data.stories[t.key]||[],trip=data.demo&&t.key==='custom:trip';
-  const panel='<div class="lt-hero">'+(trip?travelArt():'')+'<div><small>'+countText(topicUsage(t,data.reports))+'</small><h2>'+esc(t.name)+'</h2>'+
-   control('append',ico('go')+tr(' 添加对话片段',' Link more turns'),'','ah-action')+'</div></div>';
+  const count='<small>'+countText(topicUsage(t,data.reports))+'</small>',name='<h2>'+esc(t.name)+'</h2>';
+  const append=control('append',ico('go')+tr(' 添加对话片段',' Link more turns'),'','ah-action');
+  const panel=trip?'<div class="lt-trip"><div>'+name+count+'</div>'+append+'</div>'+sampleTripCards(rows,control):
+   '<div class="lt-hero"><div>'+count+name+append+'</div></div>';
   const read=!data.demo&&t.parts.some(p=>p.id)?control('prompts',captionTopic===t.key&&captions.size?tr('收起提问','Hide prompts'):tr('显示提问','Show prompts'),'','lt-link'):'';
   const header='<div class="lt-line"><h3>'+tr('对话时间线','Timeline')+'</h3>'+read+'<span>'+tr('按时间排列 · 点击查看原文','Oldest first · Select a turn to read it')+'</span></div>';
   const entries=rows.map((r,i)=>{
    const title=data.reports[r.thread]?.title||tr('原对话','Source chat');
-   const kind=data.demo?['flight','hotel','sight'][Number(r.thread.split('-').at(-1))-1]:'';
+   const kind=data.demo?tripWindows[r.thread]?.kind:'';
    const prompt=captionTopic===t.key&&r.origin==='linked'&&!r.edited?r.indexes.map(i=>captions.get(r.thread+':'+i)).find(Boolean):'';
    const range=r.indexes.length?turnText(r.indexes[0],r.indexes.at(-1)):'';
    const summary=!r.edited&&r.text==='待补充摘要'?'':storySummary(r);
@@ -135,7 +137,7 @@ const lite=(()=>{
    if(task==='list'){
     delta=rank>1?-1:0;
     why=data.demo&&t.key==='custom:trip'?
-     tr('只整理酒店清单时可以少想一步。要重新协调天气、车次和返程，再试综合规划。','A hotel checklist is straightforward. For weather, trains and a return flight together, try planning with constraints.'):
+     tr('只整理酒店清单时可以少想一步。要协调航班、入住和看熊猫的时间，再试综合规划。','A hotel checklist is straightforward. To fit your flight, hotel check-in and panda visit into a schedule, try planning with constraints.'):
      tr('整理已有信息通常只需提取和排序。先试较轻的档位，检查有没有漏项。','Extracting and sorting existing information is straightforward. Try lighter effort and check for omissions.');
    }else if(task==='compare'){
     delta=Math.sign(1-rank);
@@ -208,7 +210,7 @@ const lite=(()=>{
  function editor(){
   const adding=draft.key!=='new';
   return '<section class="lt-editor"><h2>'+esc(adding?draft.name:tr('新建主题','New topic'))+'</h2>'+
-   (adding?'':'<label>'+tr('主题名称','Topic name')+'<input type="text" data-lt-name maxlength="24" placeholder="'+tr('例如 日本七日游','e.g. Seven days in Japan')+'" value="'+esc(draft.name)+'"></label>')+
+   (adding?'':'<label>'+tr('主题名称','Topic name')+'<input type="text" data-lt-name maxlength="24" placeholder="'+tr('例如 成都行程','e.g. Chengdu itinerary')+'" value="'+esc(draft.name)+'"></label>')+
    '<p>'+tr('根据标题和已读片段推荐。勾选需要的几轮，原对话不变。','Suggestions use titles and loaded turns. Select only what belongs here. Original chats stay intact.')+
    (data.demo?'':tr('点「查看片段」才在本机读取该窗口。',' Click Preview to read a chat locally.'))+'</p>'+
    '<div data-lt-choices>'+choices()+'</div><div class="lt-footer">'+control('cancel',tr('取消','Cancel'),'','ah-action')+
@@ -331,18 +333,5 @@ const lite=(()=>{
  paths.flight='M3 12l7 2 8-9c3-3 5-1 3 2l-7 8 1 6-2 1-3-5-4 2-3-1 3-3z M12 10L3 6l2-2 11 2';
  paths.hotel='M3 21V3h13v18m0-11h5v11M7 7h1m3 0h1m-5 4h1m3 0h1m-5 10v-5h5v5M1 21h22';
  paths.sight='M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0';
- function travelArt(){
-  return '<svg class="lt-art" preserveAspectRatio="xMaxYMax meet" viewBox="0 0 580 172" aria-hidden="true">'+
-   '<circle cx="411" cy="77" r="53" fill="#ffac74"/>'+
-   '<path fill="#729f98" d="M0 173Q202 147 312 39h25q52 59 168 87L580 172Z"/>'+
-   '<path fill="#eff6df" d="M254 87L312 39h25l51 45-38-14 7 12-31-18-25 22 5-18-24 16 7-13Z"/>'+
-   '<path d="M0 172Q140 112 224 131L320 98 435 123 580 80v92H0Z" fill="#367d75"/>'+
-   '<path d="M137 172Q247 121 328 134T495 125L580 117V172Z" fill="#94ced0"/>'+
-   '<path stroke="#fbe4b4" stroke-width="2" d="M376 144h54m-36 6h26m-19 6h31m-153-6h45m-23-6h19"/>'+
-   '<path d="M59 67Q128 3 233 36" fill="none" stroke="#d8f3e6" stroke-dasharray="4 6"/>'+
-   '<path d="M227 25l18 8 12 3q10 6-1 6l-13-3-20 6-4-1 14-8-11-4-6 2-3-1 4-6 5 1 13 3-11-7Z" fill="#f3efe0"/>'+
-   '<g fill="#102f32"><path d="M413 172l54-23 42 1 71-25v47ZM490 161V85h7v76h22V85h7v76Z"/>'+
-   '<path d="M466 74q41 9 83 0l-6 10h-69ZM479 96h59v5h-59Z"/><path fill="#e98a58" d="M473 84h70v4h-70zM490 88h7v8h-7zm29 0h7v8h-7z"/></g></svg>';
- }
  return {active,available,mode:()=>mode,render:renderLite,restore,languageChanged};
 })();

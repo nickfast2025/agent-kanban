@@ -8,7 +8,7 @@
 
 Unzip the demo and open **demo.html** in your browser. If you downloaded the full project, find **demo.html** at the project root. No installation, account or API key is needed.
 
-The board starts in your browser’s language when supported. Choose **English** or **简体中文** from the globe menu at the top. Lite opens with **Seven days in Japan**. Select **Link more turns** and add the luggage storage question. Check **Token usage**. The trip grows from 23,010 to 24,400 tokens while all three chats still total 25,100. Try **Effort advice**, select the level you tried and rate the result.
+The board starts in your browser’s language when supported. Choose **English** or **简体中文** from the globe menu at the top. Lite opens with **Chengdu trip**. Select **Chat C · Hotel** to find the original 2 PM check-in reply. Choose **Link more turns** and add the question about bags after checkout. Check **Token usage**. The trip grows from 23,010 to 24,400 tokens while all three chats still total 25,100. Try **Effort advice**, select the level you tried and rate the result.
 
 Switch to **Pro** for the following developer examples. Its 20-second tour is available from **Quick tour**.
 
@@ -31,7 +31,7 @@ The data is fictional. The JSON export covers Pro only. The page already include
 
 解压演示包，用浏览器打开 **demo.html**。如果下载的是完整项目，请在项目根目录找到 **demo.html**。无需安装、登录或填写密钥。
 
-首次打开时，界面根据浏览器语言显示。点顶部的地球图标，选择「简体中文」或「English」。普通版默认打开「日本七日游」。点「添加对话片段」，勾选酒店行李寄存的问题后确认。到「用量统计」查看主题从 23,010 变成 24,400 Token，三个窗口总量仍为 25,100。再到「换挡建议」选择试过的档位，给出反馈。
+首次打开时，界面根据浏览器语言显示。点顶部的地球图标，选择「简体中文」或「English」。普通版默认打开「成都旅行」。点「窗口 C · 酒店」查看下午两点入住的原文。点「添加对话片段」，勾选退房后寄存行李的问题并确认。到「用量统计」查看主题从 23,010 变成 24,400 Token，三个窗口总量仍为 25,100。再到「换挡建议」选择试过的档位，给出反馈。
 
 切到「专业版」查看下面的开发案例，也可以从「用法演示」重看 20 秒导览。
 

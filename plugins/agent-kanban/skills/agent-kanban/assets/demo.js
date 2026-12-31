@@ -204,3 +204,58 @@ async function write(action,key,fields){
   refreshSample();return true;
  }catch(e){notice(e.message);return false}
 }
+
+// A card always opens the original trip turn, even after more turns are linked.
+const tripWindows={
+ 'sample-trip-1':{kind:'flight',art:`<svg aria-hidden="true" viewBox="0 0 270 250"><defs><linearGradient id="lt-trip-wing" x1="0" y1="0" x2="0.25" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#abb4fa"/></linearGradient><linearGradient id="lt-trip-body" x2=".35" y2="1"><stop stop-color="#fff"/><stop offset=".5" stop-color="#f6f5ff"/><stop offset="1" stop-color="#a3adf7"/></linearGradient></defs>
+<circle cx="140" cy="122" r="103" fill="#cac8ff"/><circle cx="195" cy="65" r="34" fill="#ffad6c"/>
+<path d="M16 171q-4-19 15-22c5-29 50-28 53 4 25-2 30 11 27 18M149 201q-4-15 18-17c12-38 52-31 55-5 18-4 31 10 29 22" fill="#fff" opacity=".8"/>
+<path d="M16 215Q90 218 116 146" stroke="#6d63c8" stroke-width="4" stroke-dasharray="8 8" fill="none"/>
+<g transform="translate(137 117) rotate(-34)"><g fill="#6353ca"><rect x="-4" y="-54" width="36" height="16" rx="8"/><rect x="-4" y="37" width="36" height="16" rx="8"/></g>
+<path fill="url(#lt-trip-wing)" stroke="#7e82c9" stroke-width="2" d="M-12 0l-54-95 22 1q6 1 10 7L41 0l-76 88q-5 5-12 5h-19z"/>
+<path fill="#5947c5" d="M-82 2l-25-42h15l38 33v13l-38 32h-15z"/>
+<path d="M-101 0q21-16 67-16h104c20 0 40 9 40 16S92 16 70 16H-34q-46 0-67-16" fill="url(#lt-trip-body)" stroke="#8486c4" stroke-width="2"/>
+<path d="M81-9q14 9 0 18l-6-4q7-5 0-10" fill="#263758"/>
+<path d="M-56 0H61" fill="none" stroke="#5441bf" stroke-width="6" stroke-linecap="round" stroke-dasharray="1 12"/>
+</g></svg>`},
+ 'sample-trip-2':{kind:'sight',art:`<svg aria-hidden="true" viewBox="0 0 270 250"><defs><linearGradient id="lt-trip-panda" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f6f2dc"/></linearGradient></defs>
+<circle cx="140" cy="126" r="104" fill="#9be2c4"/>
+<path d="M193 214l29-173M49 183L31 49" stroke="#399263" stroke-width="10" stroke-dasharray="38 3" stroke-linecap="round"/>
+<g fill="#117758"><path d="M220 121q51-10 41-56-30 7-41 56M220 77q0-40-44-53 6 44 44 53M41 99Q38 58 0 64q6 32 41 35M45 148Q18 108 4 111q1 30 41 37"/></g>
+<path fill="#163c38" d="M52 205q2-58 81-58t84 58q-77 53-165 0"/>
+<ellipse fill="#f7f5e5" cx="133" cy="201" rx="42" ry="27"/>
+<g transform="rotate(-9 135 119)" fill="#152c30"><circle cx="75" cy="65" r="33"/><circle cx="192" cy="65" r="33"/>
+<path d="M46 129c0-53 39-91 88-91s91 38 91 91c0 39-41 59-91 59s-88-20-88-59" fill="url(#lt-trip-panda)"/>
+<ellipse cx="91" cy="113" rx="21" ry="29" transform="rotate(37 91 113)"/><ellipse cx="174" cy="113" rx="21" ry="29" transform="rotate(-37 174 113)"/>
+<g fill="white"><circle cx="98" cy="107" r="6"/><circle cx="168" cy="107" r="6"/></g>
+<path d="M123 132q11-5 22 0-2 11-11 11t-11-11"/><path d="M121 147q13 14 26 0" fill="none" stroke="#152c30" stroke-width="4" stroke-linecap="round"/>
+<g fill="#ffb2a1"><ellipse cx="75" cy="143" rx="11" ry="5"/><ellipse cx="192" cy="143" rx="11" ry="5"/></g></g>
+<path d="M139 154q19-11 31 7-21 3-31-7M152 157q41-25 61-8-29 16-61 8" fill="#47a355"/>
+<path d="M142 154l81 57" stroke="#70ae41" stroke-width="7"/><ellipse cx="191" cy="192" rx="20" ry="27" fill="#172e33" transform="rotate(-27 191 192)"/></svg>`},
+ 'sample-trip-3':{kind:'hotel',art:`<svg aria-hidden="true" viewBox="0 0 270 250"><circle cx="137" cy="124" r="103" fill="#ffd6ab"/>
+<path fill="#fff8ed" d="M16 90q0-22 21-20 8-33 39-22l18 42m93 25q1-15 22-14c4-22 35-22 37-1q17 2 17 15"/>
+<rect x="33" y="108" width="202" height="104" rx="7" fill="#f09a58"/><rect x="26" y="99" width="216" height="12" rx="6" fill="#a33f21"/>
+<rect x="70" y="57" width="129" height="154" fill="#cb592c"/><rect x="84" y="46" width="105" height="166" rx="5" fill="#ffb867"/>
+<path d="M75 47h122M60 68h154M24 213h223" stroke="#763c29" stroke-width="9" stroke-linecap="round"/>
+<rect x="106" y="10" width="62" height="50" rx="13" fill="#cd5728"/><text x="137" y="48" text-anchor="middle" font-family="Segoe UI" font-size="37" fill="white" font-weight="900">H</text>
+<g fill="#543e3c"><rect x="44" y="121" width="16" height="24" rx="3"/><rect x="44" y="158" width="16" height="24" rx="3"/><rect x="96" y="83" width="17" height="24" rx="3"/><rect x="96" y="121" width="17" height="24" rx="3"/><rect x="128" y="83" width="17" height="24" rx="3"/><rect x="128" y="121" width="17" height="24" rx="3"/><rect x="160" y="83" width="17" height="24" rx="3"/><rect x="160" y="121" width="17" height="24" rx="3"/><rect x="207" y="121" width="16" height="24" rx="3"/><rect x="207" y="158" width="16" height="24" rx="3"/></g>
+<path d="M104 209v-46h64v46" fill="#644746"/><path d="M136 210v-48" stroke="#ffd29c" stroke-width="4"/>
+<path d="M86 164l13-17h72l14 17z" fill="#ee5522"/><path d="M112 147l-9 17h16l6-17m18 0 5 17h16l-9-17" fill="#fff2c5"/>
+<path d="M51 213v-23m168 23v-23" stroke="#735033" stroke-width="6"/>
+<g fill="#216f5c"><ellipse cx="51" cy="179" rx="19" ry="27"/><ellipse cx="219" cy="179" rx="19" ry="27"/></g></svg>`}
+};
+function sampleTripCards(rows,control){
+ const questions={
+  flight:tr('几点飞成都？','When do we fly?'),
+  sight:tr('哪天看熊猫？','Which day?'),
+  hotel:tr('几点能入住？','When is check-in?')
+ };
+ const cards=Object.entries(tripWindows).map(([thread,{kind,art}])=>{
+  const i=rows.findIndex(r=>r.thread===thread&&r.indexes.includes(1));
+  if(i<0)return '';
+  const [chat,label]=data.reports[thread].title.split(' · ');
+  const copy='<span><small>'+esc(chat)+'</small><strong>'+esc(label)+'</strong><span>'+questions[kind]+'</span></span>';
+  return control('source',copy+art,i,'lt-window '+kind);
+ }).join('');
+ return '<div class="lt-windows">'+cards+'</div>';
+}
