@@ -2,7 +2,7 @@
 // carries the language in its URL so it never needs storage or a network call.
 function initialLanguage(){
  const choice=inline?null:new URLSearchParams(location.search).get('lang');
- const fragment=inline?null:location.hash.match(/^#lang=(en|zh-CN)$/)?.[1];
+ const fragment=inline?null:location.hash.match(/^#lang=(en|zh-CN)(?:&|$)/)?.[1];
  const preferred=fragment||choice||data.language||navigator.language||'zh-CN';
  return /^zh(?:-|$)/i.test(preferred)?'zh-CN':'en';
 }
@@ -291,10 +291,10 @@ function rememberLanguage(){
  if(inline)return;
  // On file: URLs, Chromium only allows rewriting the fragment.
  const url=new URL(location.href);
- if(url.protocol==='file:')url.hash='lang='+language;
+ if(url.protocol==='file:')url.hash='lang='+language+(lite.available?'&mode='+lite.mode():'');
  else{
   url.searchParams.set('lang',language);
-  if(url.hash.startsWith('#lang='))url.hash='';
+  if(url.hash.startsWith('#lang='))url.hash='mode='+lite.mode();
  }
  try{window.history.replaceState(null,'',url)}catch{}
 }
@@ -324,10 +324,11 @@ function snapshotDrafts(){
 }
 async function switchLanguage(picker){
  if(picker.value===language)return;
- const restoreDrafts=snapshotDrafts();
+ const restoreDrafts=lite.active()?()=>{}:snapshotDrafts();
  language=picker.value;
  updateLanguageUI();
  if(data.demo)translateExamples();
+ lite.languageChanged();
  notice();
  render();
  restoreDrafts();

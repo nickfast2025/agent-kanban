@@ -254,6 +254,27 @@ def _topic_basis(data,topic):
     return dict(key=key,model=model,effort=effort,vote=None,caution=caution)
 
 
+def _trial_id(topic_key):
+    return sha256(("lite-trial-v1/" + topic_key).encode()).hexdigest()
+
+
+def record_trial(root, data, key, fields):
+    """A self-reported setting, separate from observed model/effort history."""
+    topic = next((t for t in data["topics"] if t["key"] == key), None)
+    if topic is None or not isinstance(fields, dict):
+        raise ValueError("请选择主题。")
+    effort, vote = fields.get("effort"), fields.get("vote")
+    if effort not in LEVELS or vote not in ("high", "ok", "low", "clear"):
+        raise ValueError("请选择试过的档位和效果。")
+    with closing(token_hub.connect(root, True)) as db, db:
+        db.execute("CREATE TABLE IF NOT EXISTS lite_trials (topic TEXT PRIMARY KEY, effort TEXT, vote TEXT)")
+        if vote == "clear":
+            db.execute("DELETE FROM lite_trials WHERE topic=?", (_trial_id(key),))
+        else:
+            db.execute("INSERT OR REPLACE INTO lite_trials VALUES (?,?,?)", (_trial_id(key), effort, vote))
+    topic["trial"] = None if vote == "clear" else dict(effort=effort, vote=vote)
+
+
 def topic_feedback(root,data):
     end=parse_ended_at(data.get("generated"))
     if not end:
@@ -283,9 +304,14 @@ def topic_feedback(root,data):
         if basis:
             basis["index"]=index
             data["chatFeedback"][card["key"]]=topics[basis["key"]]=basis
-    if not topics or not (root/"tokens.sqlite3").is_file():
+    if (not data.get("topics") and not topics) or not (root/"tokens.sqlite3").is_file():
         return
     with closing(token_hub.connect(root)) as db:
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='lite_trials'").fetchone():
+            trials = {k:dict(effort=e, vote=v) for k,e,v in db.execute("SELECT topic,effort,vote FROM lite_trials")
+                      if e in LEVELS and v in ("high","ok","low")}
+            for topic in data.get("topics", []):
+                topic["trial"] = trials.get(_trial_id(topic["key"]))
         if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='effort_feedback'").fetchone():
             return
         for key,vote,saved in db.execute("SELECT config,vote,saved FROM effort_feedback"):

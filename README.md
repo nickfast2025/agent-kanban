@@ -1,27 +1,40 @@
 # Agent Kanban
 
-[简体中文](README.zh-CN.md) · English · **v0.14.0** · [MIT License](LICENSE)
+[简体中文](README.zh-CN.md) · English · **Lite preview** · [MIT License](LICENSE)
 
-You fixed a search bug in one Codex chat and tested it on mobile in another. A week later, what passed? And do you still need `high` reasoning effort just to recheck it?
+**Flights in one Codex chat, hotels in another, sightseeing in a third. Where did you leave your trip plan?**
 
-Agent Kanban is a local board for Codex.
+Bring the turns you need into **Seven days in Japan**. Follow each decision in order and open the original exchange. Leave the unrelated expense report in the flights chat.
 
-- **Choose reasoning effort for the next task.** The board uses the task type, verification results, rework and your feedback to explain when to raise, lower or keep the current effort level. You choose the setting in Codex.
-- **Follow one topic across chats.** Pick the relevant turns from different chats and put them on one topic card. Follow the bug report, fix and test results in order, and open the original exchange at any step.
+[Download the preview branch](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/feature/lite.zip) · [Watch Lite in action](docs/trip.en.gif) · [Try the published Pro demo](https://nickfast2025.github.io/agent-kanban/?lang=en&mode=pro)
 
-**Shift history** shows when your configured model or reasoning effort changed and how many tokens each stage used.
+![Link a luggage question to a trip, rate an effort setting and compare topic usage with the three original chats](docs/trip.en.gif)
 
-**[Try the live demo](https://nickfast2025.github.io/agent-kanban/?lang=en)**  ·  **[Download the full project from main · English + Chinese](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/main.zip)**
+## Try Lite with a trip to Japan
 
-![A Codex board showing whole chats and cross-chat topics with an effort suggestion on each card](docs/board.en.png)
+Unzip the project and open **demo.html**. The demo needs no installation, login or API key. It uses fictional chats and cannot read your local history. Select **Reset demo** to start over.
 
-## Try the board
+1. **My topics** — Open **Link more turns** in **Seven days in Japan**. Check just the luggage storage question and click **Link selected turns**. The timeline grows from five turns to six. Click any entry to read the original exchange.
+2. **Effort advice** — Try **Plan with constraints** to balance the weather, train times and a return flight. Choose **Make a list** for a simple checklist. Set the reasoning effort in Codex yourself. Then choose the level you tried and rate the result. Your rating informs the next suggestion for this topic. You can undo it.
+3. **Token usage** — Tokens measure how much content the AI processes. The three chats total **25,100** tokens. Linking the luggage question changes the trip from **23,010** to **24,400** tokens. The overall total stays put. Each turn counts once per topic. Topics can overlap.
 
-Open the demo in your browser. No installation, account or API key is needed. The demo uses fictional chats, dates, models and token counts. It cannot read your local Codex history. Reload the page to reset your edits.
+To start from scratch, choose **New topic** and type “Japan trip”. The board suggests matches using titles, loaded turns and keywords. Pick turns from several chats and confirm them together.
 
-**The demo and the full project support English and Simplified Chinese.** Use the globe menu at the top to switch languages. The interface and examples change together. Your own chats stay in their original language.
+## One installation, two views
 
-Pause or skip the 20-second introduction at startup. To watch it again, open **Quick tour → Replay 20-second tour**. On-screen hints explain common actions as you go.
+Lite opens first. Switch to Pro at the top. Both support English and Simplified Chinese. The local board remembers your choice and shares topics and source chats between views. The demo uses a separate fictional dataset for each view.
+
+| Lite | Pro |
+| --- | --- |
+| Follow one trip across three chats | Follow a fix through testing and rework |
+| Choose effort for the next task and rate the result | Investigate outcomes and model or effort changes |
+| See overall, per-chat and per-topic totals | Inspect individual turns, cache usage and shift history |
+
+## Pro developer examples
+
+Switch to **Pro** and choose **Quick tour → Replay 20-second tour** to explore the original board.
+
+![Pro chat and topic cards with effort suggestions](docs/board.en.png)
 
 ## One chat can cover several topics. One topic can span several chats.
 
@@ -62,7 +75,7 @@ Extract the full project. On Windows, the tested platform, you need Python 3.10 
 
 ### Codex CLI integration
 
-In a terminal, run `codex --version`. If it prints a version, open **Start-Local.cmd** and use **Find chats** to check that your recent conversations appear. From there, add a chat to create your first card.
+In a terminal, run `codex --version`. If it prints a version, open **Start-Local.cmd** and select **New topic**. Enter a name, click **Preview** to load a chat locally, check the turns you need and select **Link selected turns**. In Pro, start with **Find chats**.
 
 The board starts the Codex App Server (`codex app-server --stdio`) for you. It lists chats with `thread/list` and uses `thread/read` to locate the selected chat’s local history. The board suggests reasoning effort levels without changing your Codex settings.
 
@@ -80,7 +93,7 @@ The live board lists up to 100 recent non-archived chats by default. It can read
 
 ## Feedback and integrations
 
-Use **Feedback** next to **Quick tour** to draft a message. [Request a feature or report a problem](https://github.com/nickfast2025/agent-kanban/issues/new/choose) using fictional examples. We welcome [pull requests](CONTRIBUTING.md).
+In Pro, use **Feedback** next to **Quick tour** to draft a message. [Request a feature or report a problem](https://github.com/nickfast2025/agent-kanban/issues/new/choose) using fictional examples. We welcome [pull requests](CONTRIBUTING.md).
 
 Codex is the primary integration. If you use **Claude Code, Google Antigravity, Cursor or Gemini CLI**, we’d love to hear which workflows you want to bring to the board. [Check current integration support](docs/usage.md#integrations).
 

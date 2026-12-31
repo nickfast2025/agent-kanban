@@ -117,5 +117,5 @@
  window.addEventListener('scroll',place,{passive:true});
  document.addEventListener('visibilitychange',()=>{if(active)schedule()});
  el.querySelector('[data-language]').addEventListener('change',()=>{if(active)show()});
- if(!inline&&!data.tourSeen&&!location.hash&&state.view==='home'&&(data.live||data.demo))start(false);
+ if(!lite.active()&&!inline&&!data.tourSeen&&!location.hash&&state.view==='home'&&(data.live||data.demo))start(false);
 })();

@@ -13,6 +13,7 @@ async function request(action,key,fields){
 }
 function applyResponse(action,key,value){
  if(value.board&&value.recent){
+  if(action==="lite_link")topicUI.open=value.selected;
   data=value;
   items=data.items;
   review.cache=null;

@@ -30,4 +30,5 @@ dist/
 .cache/
 *.db-journal
 language.txt
+mode.txt
 tour-seen

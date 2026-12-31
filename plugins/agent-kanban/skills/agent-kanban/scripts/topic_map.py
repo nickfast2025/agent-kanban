@@ -94,16 +94,16 @@ def change(root,data,action,key,fields):
         return
     if not isinstance(fields,dict):
         raise ValueError("请选择片段。")
-    tid,a,b = (fields.get(k) for k in ("thread","first","last"))
-    if (not isinstance(tid,str) or tid not in data["reports"] or type(a)!=int or type(b)!=int or
-            not 1<=a<=b<a+100):
-        raise ValueError("请选择 1 到 100 个连续轮次。")
-    span = set(range(a,b+1))
-    valid = {r["index"] for r in data["reports"][tid]["timeline"] if r.get("status")=="completed"}
-    if not span<=valid:
-        raise ValueError("只可关联已结束的完整轮次，请避开中断或缺失的轮次。")
+    return add_many(root, data, key, fields.get("name"), [fields])
+
+
+def add_many(root, data, key, name, parts):
+    """Validate the entire selection before writing any links."""
+    if not isinstance(parts, list) or not 1 <= len(parts) <= 200:
+        raise ValueError("请选择 1 到 200 个片段。")
+    groups = data["topics"]
+    used = set()
     if key=="new":
-        name = fields.get("name")
         if not token_hub.valid_label(name):
             raise ValueError("主题名请用 1 到 24 个字，可包含空格、点、加号或短横线。")
         if any(g["name"].casefold()==name.casefold() for g in groups):
@@ -114,12 +114,29 @@ def change(root,data,action,key,fields):
         if not group:
             raise ValueError("请重新选择主题。")
         name = group["name"]
-        if any(p["thread"]==tid and span.intersection(p["indexes"]) for p in group["parts"]):
+        used.update((p["thread"], i) for p in group["parts"] for i in p["indexes"])
+    rows, valid = [], {}
+    for part in parts:
+        if not isinstance(part, dict):
+            raise ValueError("请选择片段。")
+        tid, a, b = (part.get(k) for k in ("thread", "first", "last"))
+        if (not isinstance(tid, str) or tid not in data["reports"] or type(a) is not int or
+                type(b) is not int or not 1 <= a <= b < a+100):
+            raise ValueError("请选择 1 到 100 个连续轮次。")
+        if tid not in valid:
+            valid[tid] = {r["index"] for r in data["reports"][tid]["timeline"] if r.get("status") == "completed"}
+        span = set(range(a,b+1))
+        if not span <= valid[tid]:
+            raise ValueError("只可关联已结束的完整轮次，请避开中断或缺失的轮次。")
+        refs = {(tid, i) for i in span}
+        if used & refs:
             raise ValueError("这个主题已包含其中部分轮次，只需添加新的片段。")
+        used.update(refs)
+        rows.append((secrets.token_hex(12),key,name,tid,a,b))
     with closing(workspace.connection(root,True)) as db,db:
         db.execute("""CREATE TABLE IF NOT EXISTS topic_parts (
             id TEXT PRIMARY KEY, topic TEXT, name TEXT, thread TEXT, first INTEGER, last INTEGER)""")
-        if db.execute("SELECT count(*) FROM topic_parts").fetchone()[0]>=200:
+        if db.execute("SELECT count(*) FROM topic_parts").fetchone()[0]+len(rows)>200:
             raise ValueError("已达 200 个本机片段，请先移除不需要的关联。")
-        db.execute("INSERT INTO topic_parts VALUES(?,?,?,?,?,?)",(secrets.token_hex(12),key,name,tid,a,b))
+        db.executemany("INSERT INTO topic_parts VALUES(?,?,?,?,?,?)",rows)
     return key

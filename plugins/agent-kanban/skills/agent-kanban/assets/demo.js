@@ -51,10 +51,20 @@ function refreshSample(){
  for(const g of data.topics)attach(g,g.parts,false);
 }
 // Translate only fields from the original fixture. Never look up user-supplied text.
-const originalExamples=JSON.parse(JSON.stringify({
+// Keep both fictional scenes in memory. A language or mode change must not lose edits.
+const sampleBoards={pro:data,lite:data.travel};
+delete data.travel;
+const sampleOriginals=new Map();
+function useSample(mode){
+ data=sampleBoards[mode];
+ items=data.items;
+ if(!sampleOriginals.has(data))sampleOriginals.set(data,JSON.parse(JSON.stringify({
  recent:data.recent,history:data.history,topics:data.topics,reports:data.reports
-}));
+})));
+ translateExamples();
+}
 function translateExamples(){
+ const originalExamples=sampleOriginals.get(data);
  const display=zh=>isEnglish()&&Object.hasOwn(data.sampleEnglish,zh)?data.sampleEnglish[zh]:zh;
  for(const [i,chat] of data.recent.entries()){
   const source=originalExamples.recent[i];
@@ -80,7 +90,7 @@ function translateExamples(){
  }
  refreshSample();
 }
-translateExamples();
+useSample("pro");
 function totalsSample(){
  const byChat={};
  let fresh=0,cached=0,output=0;
@@ -111,6 +121,10 @@ function sampleMonitor(key){
  return {main,sub,ds,start,end};
 }
 async function request(action,key,fields){
+ if(action==='lite_preview'){
+  const turns=Object.entries(data.reports[key].examples).map(([i,t])=>({index:Number(i),text:t.user}));
+  return {turns};
+ }
  if(action==='recent_usage')return totalsSample();
  if(action==='local_usage')return sampleMonitor(key);
  if(action==='story_source'||action==='story_edit'){
@@ -156,6 +170,19 @@ async function write(action,key,fields){
     if(fields.reason!=='clear')data.shiftReasons.push({thread:key,...fields});
     return true;
    case 'topic_preview':topicUI.preview={thread:key,preview:data.reports[key]};return true;
+   case 'lite_link':{
+    const before=structuredClone(data.topics);
+    try{
+     for(const p of fields.parts){
+      samplePart(key,{...p,name:fields.name});
+      key=topicUI.open;
+     }
+    }catch(err){data.topics=before;throw err}
+    break;
+   }
+   case 'lite_trial':
+    data.topics.find(t=>t.key===key).trial=fields.vote==='clear'?null:fields;
+    return true;
    case 'topic_add':samplePart(key,fields);break;
    case 'effort_vote':
     if(fields==='clear')demoVotes.delete(key);else demoVotes.set(key,fields);

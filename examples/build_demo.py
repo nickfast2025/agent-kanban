@@ -20,8 +20,9 @@ OUTCOMES = (None, "first", "rework", "unresolved")
 CAUSES = (None, "reasoning", "context", "environment", "changed")
 
 
-def sample():
-    examples = json.loads((HERE / "cases.json").read_text(encoding="utf-8"))
+def sample(travel=False):
+    fixture = "travel" if travel else "cases"
+    examples = json.loads((HERE / (fixture + ".json")).read_text(encoding="utf-8"))
     data = dict(demo=True, live=True, workspace=True, view="home", generated=NOW.isoformat(),
                 items=[], history=[], warnings=[], autosave=[], usage=[], reports={}, stories={},
                 tools={"codex": True}, checkup={}, recent=[], topics=[], pins=[], board=[],
@@ -30,10 +31,10 @@ def sample():
                     {"kind": "周报整理", "terms": ["周报", "本周小结"]},
                     {"kind": "PR刷新", "terms": ["pr", "合并请求"]},
                     {"kind": "调试", "terms": ["排查", "出错", "报错"]}]})
-    data["sampleEnglish"] = json.loads((HERE / "cases.en.json").read_text(encoding="utf-8"))
+    data["sampleEnglish"] = json.loads((HERE / (fixture + ".en.json")).read_text(encoding="utf-8"))
     groups = {}
     for n, row in enumerate(examples, 1):
-        tid = f"sample-{n}"
+        tid = f"sample-trip-{n}" if travel else f"sample-{n}"
         key = "pin:" + tid
         model = "Breeze" if n in (5, 6) else "Nova"
         timeline, checks, turns, counts = [], [], {}, Counter()
@@ -74,6 +75,14 @@ def sample():
                                         revision=1, thread=tid, saved=stamp))
     data["recent"].sort(key=lambda x: x["updated"], reverse=True)
     data["history"].sort(key=lambda x: x["saved"], reverse=True)
+    if travel:
+        data["topics"] = [dict(key="custom:trip", name="日本七日游", parts=groups["日本七日游"], state="active")]
+        for j, part in enumerate(data["topics"][0]["parts"]):
+            part["id"] = f"trip-{j}"
+        data["periods"] = periods.summarize(data["reports"], now=NOW)
+        data["shiftReasons"] = []
+        return data
+    data["travel"] = sample(travel=True)
     for i, name in enumerate(["菜单搜索", "相册首屏性能", "优惠券叠加", "周报整理"], 1):
         parts = groups[name]
         for j, part in enumerate(parts):

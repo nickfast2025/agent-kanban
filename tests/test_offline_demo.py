@@ -65,6 +65,21 @@ class OfflineDemoTest(unittest.TestCase):
         self.assertNotIn("color-scheme:only dark",page)
         self.assertNotIn("color-scheme:only light",page)
 
+    def test_lite_trip_includes_three_chats_but_excludes_unlinked_turns(self):
+        demo = build_demo.sample()["travel"]
+        topic = demo["topics"][0]
+        self.assertEqual(demo["sampleEnglish"][topic["name"]], "Seven days in Japan")
+        turns = [(part["thread"], i) for part in topic["parts"] for i in part["indexes"]]
+        self.assertEqual(len(turns), 5)
+        self.assertEqual(len(set(t for t, _ in turns)), 3)
+        self.assertNotIn(("sample-trip-1", 2), turns)
+        self.assertEqual(sum(r["usage"]["total_tokens"] for r in demo["reports"].values()), 25100)
+        self.assertEqual(sum(demo["reports"][t]["timeline"][i-1]["total_tokens"] for t,i in turns), 23010)
+        for r in demo["reports"].values():
+            for turn in r["examples"].values():
+                for key in ("topic","phase","user","final","text"):
+                    self.assertTrue(demo["sampleEnglish"][turn[key]])
+
     def test_demo_conversations_and_totals(self):
         data=build_demo.sample()
         self.assertEqual(len(data["reports"]),6)

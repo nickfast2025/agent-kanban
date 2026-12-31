@@ -117,10 +117,10 @@ def render(payload, inline=False):
         return "\n".join((assets / name).read_text(encoding="utf-8") for name in names)
 
     styles = ("base.css", "token-panel.css", "multi.css", "checkup.css", "story.css",
-              "intent.css", "library.css", "guide.css", "review.css", "shift.css")
+              "intent.css", "library.css", "guide.css", "review.css", "shift.css", "lite.css")
     modules = ["core.js", "language.js", "api.js", "metrics.js", "token-panel.js", "multi.js",
                "checkup.js", "intent.js", "topics.js", "story.js", "library.js",
-               "cards.js", "shift-data.js", "shift.js", "review.js", "guide.js", "app.js", "tour.js", "hints.js"]
+               "cards.js", "shift-data.js", "shift.js", "review.js", "guide.js", "lite.js", "app.js", "tour.js", "hints.js"]
     if not inline:
         if payload.get("demo"):
             modules[modules.index("api.js")]="demo.js"

@@ -29,14 +29,27 @@ def read_language(root):
     return value if value in ("zh-CN", "en") else None
 
 
+def read_mode(root):
+    try:
+        if (root / "mode.txt").read_text(encoding="ascii").strip() == "pro":
+            return "pro"
+    except (OSError, UnicodeError):
+        pass
+    return "lite"
+
+
 def save_language(root, value):
     if value not in ("zh-CN", "en"):
         raise ValueError("不支持的界面语言")
+    save_preference(root, "language.txt", value)
+
+
+def save_preference(root, name, value):
     root.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile("w", dir=root, encoding="ascii", delete=False) as f:
         f.write(value)
     try:
-        os.replace(f.name, root / "language.txt")
+        os.replace(f.name, root / name)
     finally:
         if os.path.exists(f.name):
             os.unlink(f.name)
@@ -48,6 +61,7 @@ class Session:
         self.lock = threading.Lock()
         self.data = None
         self.inspected = {}
+        self.lite_previews = {}
 
     def selected_reports(self):
         # Unpinned reports live only for this review session. Keep fresh page
@@ -62,7 +76,8 @@ class Session:
     def reload(self):
         self.data = dashboard.prepare(self.path, self.args)
         self.inspected.clear()
-        self.data.update(live=True, revision=secrets.token_hex(12), language=read_language(self.path.parent),
+        self.lite_previews.clear()
+        self.data.update(live=True, revision=secrets.token_hex(12), language=read_language(self.path.parent), mode=read_mode(self.path.parent),
                          tourSeen=(self.path.parent / "tour-seen").exists())
         self.preview = None
         if topic_map.restore_sources(self.path.parent,self.data):
@@ -102,6 +117,10 @@ class Session:
                 (self.path.parent / "tour-seen").touch(exist_ok=True)
                 self.data["tourSeen"] = True
                 return {"tourSeen": True}
+            if action == "mode" and key in ("lite", "pro"):
+                save_preference(self.path.parent, "mode.txt", key)
+                self.data["mode"] = key
+                return {"mode": key}
             if action == "language":
                 save_language(self.path.parent, key)
                 self.data["language"] = key
@@ -120,6 +139,53 @@ class Session:
                 return dict(stories=self.data["stories"], revision=self.data["revision"])
             if not isinstance(action, str):
                 raise ValueError("请选择操作")
+            if action == "lite_trial":
+                model_review.record_trial(self.path.parent, self.data, key, msg.get("fields"))
+                self.data["revision"] = secrets.token_hex(12)
+                return dict(topics=self.data["topics"], revision=self.data["revision"])
+            if action == "lite_preview" and key in chats:
+                # Load only a user-selected chat. Never put prompt text into the saved board.
+                report = self.data["reports"].get(key) or self.lite_previews.get(key)
+                if not report:
+                    report = topic_map.source_report(chats[key])
+                if not report:
+                    raise ValueError("本机没有可提取的已完成轮次，未加入看板。")
+                if key not in self.data["reports"]:
+                    self.lite_previews[key] = report
+                import project_split
+                def excerpts(messages):
+                    return {i:story._quotes(text)[:100] for role,i,_,text in messages if role=="user" and i}
+                try:
+                    prompts = project_split.read(key, excerpt=excerpts)
+                except ValueError:
+                    prompts = {}
+                return dict(turns=[dict(index=t["index"], text=prompts.get(t["index"]) or
+                                         report.get("topicHints",{}).get(str(t["index"]), ""))
+                                   for t in report["timeline"] if t.get("status")=="completed"])
+            if action == "lite_link":
+                fields = msg.get("fields")
+                if not isinstance(fields, dict) or not isinstance(fields.get("parts"), list):
+                    raise ValueError("请选择片段。")
+                parts = fields["parts"]
+                ids = {p["thread"] for p in parts if isinstance(p,dict) and isinstance(p.get("thread"),str)}
+                reports = dict(self.data["reports"])
+                for tid in ids:
+                    if tid not in chats or (tid not in reports and tid not in self.lite_previews):
+                        raise ValueError("请重新选择对话片段。")
+                    if tid not in reports:
+                        reports[tid] = self.lite_previews[tid]
+                selected = topic_map.add_many(self.path.parent, dict(self.data,reports=reports),
+                                              key, fields.get("name"), parts)
+                for tid in ids:
+                    self.lite_previews.pop(tid, None)
+                    self.inspected.pop(tid, None)
+                self.data["reports"] = reports
+                self.data["periods"] = periods.summarize(reports)
+                model_review.populate(self.path.parent, self.data)
+                self.refresh_topics()
+                self.preview = None
+                self.data["revision"] = secrets.token_hex(12)
+                return dict(self.data, selected=selected)
             if action=="topic_preview" and key in chats:
                 report=topic_map.source_report(chats[key])
                 if not report or not any(r.get("status")=="completed" for r in report["timeline"]):

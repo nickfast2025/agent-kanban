@@ -281,6 +281,49 @@ class LiveBoardTests(unittest.TestCase):
         with self.board():
             self.assertEqual(self.request()["pins"], [])
 
+    def test_lite_batch_links_only_confirmed_turns_and_keeps_feedback_after_a_switch(self):
+        import project_split
+        other = dict(self.chat, id=str(UUID(int=2)), title="酒店")
+        self.recent.side_effect = lambda limit: [self.chat.copy(), other.copy()]
+        def report(key):
+            r = synthetic_report(key)
+            if key == other["id"]:
+                r["timeline"][0]["effort"] = "medium"
+            return r
+        self.stats.side_effect = report
+        self.mock(project_split, "read", side_effect=lambda tid, excerpt: excerpt([
+            ("user", 1, None, "看看酒店"), ("final", 1, None, "answer")]))
+        with self.board():
+            start = self.request()
+            rev = start["revision"]
+            self.assertEqual(start["mode"], "lite")
+            self.request("mode", key="pro", revision=rev)
+            parts = [dict(thread=c["id"],first=1,last=1) for c in [self.chat,other]]
+            for item in parts:
+                peek = self.request("lite_preview", key=item["thread"], revision=rev)
+                self.assertEqual(peek["turns"], [dict(index=1, text="看看酒店")])
+            self.assertFalse(self.request()["topics"])
+            for bad in [parts[:1]*2, [parts[0],dict(parts[1],last=2)], [dict(parts[0],thread="unread")]]:
+                self.request("lite_link", key="new", revision=rev, expected=400,
+                             fields=dict(name="旅行", parts=bad))
+            self.assertFalse(self.request()["topics"])
+            result = self.request("lite_link",key="new",revision=rev,fields=dict(name="旅行",parts=parts))
+            key, rev = result["selected"],result["revision"]
+            self.assertEqual(len(result["stories"][key]), 2)
+            self.assertFalse(result["pins"])
+            self.assertNotIn("feedback",result["topics"][0])
+            self.request("lite_trial", key=key, revision=rev, expected=400, fields=dict(effort="oops",vote="high"))
+            vote = dict(effort="medium",vote="ok")
+            self.request("lite_trial",key=key,revision=rev,fields=vote)
+            self.request("lite_link",key=key,revision=rev,expected=400,fields=dict(parts=parts))
+        with self.board():
+            page = self.request()
+            self.assertEqual(page["mode"],"pro")
+            self.assertEqual(page["topics"][0]["trial"],vote)
+            self.assertEqual(page["topics"][0]["count"],2)
+            self.request("lite_trial",key=key,revision=page["revision"],fields=dict(effort="medium",vote="clear"))
+            self.assertIsNone(self.request("refresh")["topics"][0].get("trial"))
+
     def test_manual_topic_from_two_windows_is_independent_of_chat_pins(self):
         other=dict(self.chat,id=str(UUID(int=2)),title="第二个窗口")
         self.recent.side_effect=lambda limit:[self.chat.copy(),other.copy()]

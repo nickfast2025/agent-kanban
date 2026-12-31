@@ -1,4 +1,4 @@
-# Agent Kanban v0.14.0 · Offline demo / 离线演示
+# Agent Kanban Lite + Pro · Offline demo / 离线演示
 
 **English and Simplified Chinese are included in the same download.**
 
@@ -8,7 +8,9 @@
 
 Unzip the demo and open **demo.html** in your browser. If you downloaded the full project, find **demo.html** at the project root. No installation, account or API key is needed.
 
-The board starts in your browser’s language when supported. Choose **English** or **简体中文** from the globe menu at the top. You can pause or skip the 20-second introduction, then replay it from **Quick tour**. On-screen hints explain common actions.
+The board starts in your browser’s language when supported. Choose **English** or **简体中文** from the globe menu at the top. Lite opens with **Seven days in Japan**. Select **Link more turns** and add the luggage storage question. Check **Token usage**. The trip grows from 23,010 to 24,400 tokens while all three chats still total 25,100. Try **Effort advice**, select the level you tried and rate the result.
+
+Switch to **Pro** for the following developer examples. Its 20-second tour is available from **Quick tour**.
 
 1. **Follow a chat.** In **Chats**, open **Order page and launch checks**. The conversation moves between a search bug and coupon rules.
 2. **Follow a topic.** In **Topics**, find **Menu search** and select **Timeline & details**. Four turns from two chats follow the bug through mobile testing. Try **Edit** and then **View source**. The original exchange stays intact.
@@ -23,13 +25,15 @@ The board starts in your browser’s language when supported. Choose **English**
 | Breeze · medium | Quota | 31,825 | 5,885 |
 | **Total** | | **68,170** | **16,950** |
 
-The data is fictional. The page already includes the examples in `sample-data.json`. You can inspect the file without importing it. Reload to reset changes. Use **Feedback** to draft a message. Nothing is posted automatically.
+The data is fictional. The JSON export covers Pro only. The page already includes the examples in `sample-data.json`. You can inspect the file without importing it. Reload to reset changes. Use **Feedback** to draft a message. Nothing is posted automatically.
 
 ## 简体中文
 
 解压演示包，用浏览器打开 **demo.html**。如果下载的是完整项目，请在项目根目录找到 **demo.html**。无需安装、登录或填写密钥。
 
-首次打开时，界面根据浏览器语言显示。点顶部的地球图标，选择「简体中文」或「English」。启动时的 20 秒导览可以暂停、跳过，也可以在「用法演示」里重看。常用操作都有提示。
+首次打开时，界面根据浏览器语言显示。点顶部的地球图标，选择「简体中文」或「English」。普通版默认打开「日本七日游」。点「添加对话片段」，勾选酒店行李寄存的问题后确认。到「用量统计」查看主题从 23,010 变成 24,400 Token，三个窗口总量仍为 25,100。再到「换挡建议」选择试过的档位，给出反馈。
+
+切到「专业版」查看下面的开发案例，也可以从「用法演示」重看 20 秒导览。
 
 1. **看完整窗口。** 在「按对话」里打开「点单页联调与上线检查」。同一窗口交替讨论了搜索问题和优惠券规则。
 2. **追踪同一主题。** 在「按主题」里找到「菜单搜索」，点「脉络与详情」。这里串起了两个窗口里的四轮讨论，一直追踪到手机端验证。试试「微调」，再点「查看原文」，原始问答保持不变。
@@ -44,4 +48,4 @@ The data is fictional. The page already includes the examples in `sample-data.js
 | Breeze · medium | 额度 | 31,825 | 5,885 |
 | **合计** | | **68,170** | **16,950** |
 
-演示数据均为虚构。网页已内置示例，`sample-data.json` 供单独查看，无需导入。刷新页面即可还原。点「留言合作」可以起草反馈，页面不会自动发送。
+演示数据均为虚构。JSON 文件单独列出专业版示例。网页已内置示例，`sample-data.json` 供单独查看，无需导入。刷新页面即可还原。点「留言合作」可以起草反馈，页面不会自动发送。

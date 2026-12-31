@@ -14,6 +14,7 @@ const routes={
 };
 const navItems=[['home','all'],['recent','msg'],['history','history'],['manager','chart'],['settings','settings']];
 function render(){
+ if(lite.render())return;
  const cards=workItems(),view=state.view;
  ui('local').innerHTML='<i></i><span class="ah-when">'+(data.live?tr('本机','Local'):tr('快照','Snapshot'))+' · '+when(data.generated).split(' ').pop()+'</span>'+
    (data.live?btn('refresh',ico('sync')+tr(' 刷新',' Refresh')):small(tr('预览','Preview')));
@@ -86,6 +87,7 @@ async function confirmChoice(id){
  render();
 }
 function restore(){
+ lite.restore();
  let saved=null;
  /*HOST_ONLY*/
  if(inline)saved=window.openai?.widgetState?.privateContent;
@@ -134,7 +136,7 @@ el.addEventListener('input',e=>{
   el.querySelector('[data-mt-preview]').innerHTML=rangeSummary({thread:f.thread},data.reports[f.thread],f.first,f.last);
   return;
  }
- if(!e.target.matches('input[type=search]'))return;
+ if(!e.target.matches('input[type=search]')||lite.active())return;
  state.term=e.target.value;state.page=0;
  el.querySelector('[data-chats]').innerHTML=conversations();
 });
