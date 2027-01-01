@@ -101,3 +101,27 @@ function shiftHistory(reports,scope){
  }
  return result;
 }
+
+// Count observed changes in one topic, never assume that a return was a retry.
+function shiftResults(history,checks){
+ const stats={completed:0,first:0,assessed:0,down:0,back:0};
+ const outcomes=new Map();
+ let previous,lowered=false;
+ for(const p of history.points){
+  if(p.turn?.status==='completed')stats.completed++;
+  if(p.breakBefore||p.model!==previous?.model)lowered=false;
+  else{
+   const change=SHIFT_LEVELS.indexOf(p.effort)-SHIFT_LEVELS.indexOf(previous.effort);
+   if(change<0){
+    stats.down++;lowered=true;
+    if(!outcomes.has(p.thread))outcomes.set(p.thread,new Map((checks?.[p.thread]||[]).map(c=>[c.index,c.outcome])));
+    const outcome=outcomes.get(p.thread).get(p.index);
+    if(outcome==='first')stats.first++;
+    if(outcome)stats.assessed++;
+   }
+   if(change>0&&lowered){stats.back++;lowered=false}
+  }
+  previous=p;
+ }
+ return stats;
+}

@@ -76,7 +76,9 @@ def sample(travel=False):
     data["recent"].sort(key=lambda x: x["updated"], reverse=True)
     data["history"].sort(key=lambda x: x["saved"], reverse=True)
     if travel:
-        data["topics"] = [dict(key="custom:trip", name="成都旅行", parts=groups["成都旅行"], state="active")]
+        # The fourth trip turn is discoverable but not yet linked.
+        linked = [part for part in groups["成都旅行"] if part["indexes"] == [1]]
+        data["topics"] = [dict(key="custom:trip", name="成都旅行", parts=linked, state="active")]
         for j, part in enumerate(data["topics"][0]["parts"]):
             part["id"] = f"trip-{j}"
         data["periods"] = periods.summarize(data["reports"], now=NOW)
@@ -135,8 +137,8 @@ def render_site():
     meta = (
         '<meta name="referrer" content="no-referrer">'
         '<meta name="description" content="Try Agent Kanban with fictional Codex chats. '
-        'Plan a Chengdu trip across chats in Lite or explore model changes in Pro. '
-        '用普通版跨窗口整理成都旅行计划，切换专业版查看换挡轨迹。">'
+        'Choose reasoning effort and follow a topic across chats. '
+        '用 Codex 时，哪件事值得让 AI 多想一会儿？上次聊到哪儿了？看换挡建议，把散在不同窗口里的对话放到一起。">'
         '<meta property="og:type" content="website">'
         '<meta property="og:title" content="Agent Kanban for Codex | Reasoning effort and chat timelines">'
         '<meta property="og:description" content="Trace model and effort changes across chats. '

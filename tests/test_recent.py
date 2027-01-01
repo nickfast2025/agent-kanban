@@ -87,8 +87,17 @@ class Recent(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "超时"):
             recent.list_chats()
         self.which.return_value = None
-        with self.assertRaisesRegex(ValueError, "命令行"):
+        with patch.object(recent,"_desktop_cli",return_value=None), self.assertRaisesRegex(ValueError, "命令行"):
             recent.list_chats()
+
+    def test_desktop_fallback_only_when_cli_missing(self):
+        with patch.object(recent, "_desktop_cli", return_value="bundled-cli") as desktop:
+            self.assertEqual(recent.codex_executable(), "fake-codex")
+            desktop.assert_not_called()
+            self.which.return_value = None
+            self.responses({"data": [row(1)]})
+            self.assertEqual(len(recent.list_chats()), 1)
+            self.assertEqual(self.Popen.call_args.args[0][0], "bundled-cli")
 
 
 if __name__ == "__main__":

@@ -177,7 +177,7 @@ class ThreadStats(unittest.TestCase):
                     {"id":2, "result":{"thread":{"id":self.id, "path":path, "ephemeral":False}}}]
         process = MagicMock()
         process.stdout = io.BytesIO(b"".join(json.dumps(x).encode() + b"\n" for x in messages))
-        with patch.object(stats.shutil, "which", return_value="codex"), patch.object(stats.subprocess, "Popen", return_value=process):
+        with patch.object(stats.recent, "codex_executable", return_value="codex"), patch.object(stats.subprocess, "Popen", return_value=process):
             result = stats.summarize(self.id)
         requests = [json.loads(arg.args[0]) for arg in process.stdin.write.call_args_list]
         self.assertEqual([request["method"] for request in requests], ["initialize", "initialized", "thread/read"])

@@ -91,9 +91,8 @@ def collect(path, check=None, thread=None, recent_count=0):
         try:
             result["recent"] = recent.list_chats(recent_count)
         except (ValueError, OSError, RuntimeError):
-            import shutil
-            if shutil.which("codex"):
-                result["warnings"].append("近期对话暂不可读，保留本地断点")
+            result["codexProblem"] = "unreadable" if recent.codex_executable() else "missing"
+            result["warnings"].append("近期对话暂不可读，保留本地断点")
         try:
             notes = progress.notes()
             for chat in result["recent"]:
@@ -120,7 +119,7 @@ def render(payload, inline=False):
               "intent.css", "library.css", "guide.css", "review.css", "shift.css", "lite.css")
     modules = ["core.js", "language.js", "api.js", "metrics.js", "token-panel.js", "multi.js",
                "checkup.js", "intent.js", "topics.js", "story.js", "library.js",
-               "cards.js", "shift-data.js", "shift.js", "review.js", "guide.js", "lite.js", "app.js", "tour.js", "hints.js"]
+               "cards.js", "shift-data.js", "shift.js", "review.js", "guide.js", "discovery.js", "lite.js", "app.js", "tour.js", "hints.js"]
     if not inline:
         if payload.get("demo"):
             modules[modules.index("api.js")]="demo.js"

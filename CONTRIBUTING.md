@@ -16,7 +16,7 @@ From the project root with Python 3.10+ and a recent Node.js release, run the fo
 
 ```sh
 python -B -m unittest discover -s tests -p "test_*.py"
-node --test tests/kanban.cjs tests/providers.cjs tests/intent.cjs
+node --test tests/kanban.cjs tests/providers.cjs tests/intent.cjs tests/shift-data.cjs tests/lite.cjs
 python -B examples/package_demo.py
 ```
 

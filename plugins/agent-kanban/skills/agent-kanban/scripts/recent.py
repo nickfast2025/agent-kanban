@@ -1,17 +1,46 @@
 """Read the current account's local Codex chat index. Never open transcripts."""
 from contextlib import contextmanager
 import json
-from pathlib import PureWindowsPath
+from pathlib import Path, PureWindowsPath
+from functools import lru_cache
+import os
 import shutil
 import subprocess
 import threading
 import uuid
 
 
+@lru_cache(maxsize=1)
+def _desktop_cli():
+    """Explorer may not inherit the Codex desktop terminal's PATH."""
+    if os.name != "nt":
+        return None
+    ps = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+    command = ("[Console]::OutputEncoding=[Text.Encoding]::UTF8;"
+               "Get-AppxPackage -Name OpenAI.Codex | "
+               "Where-Object { $_.PackageFamilyName -eq 'OpenAI.Codex_2p2nqsd0c76g0' } | "
+               "Select-Object -First 1 -ExpandProperty InstallLocation")
+    try:
+        result = subprocess.run([str(ps), "-NoProfile", "-NonInteractive", "-Command", command],
+                                stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=8,
+                                creationflags=subprocess.CREATE_NO_WINDOW, check=True)
+        folder = Path(result.stdout.decode("utf-8-sig").strip())
+        cli = folder / "app/resources/codex.exe"
+        if folder.is_absolute() and cli.is_file():
+            return str(cli)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return None
+
+
+def codex_executable():
+    return shutil.which("codex") or _desktop_cli()
+
+
 @contextmanager
 def _server():
     # thread_stats._lookup is scoped to thread/read and redacts all names and cursors.
-    executable = shutil.which("codex")
+    executable = codex_executable()
     if not executable:
         raise ValueError("未找到本机 Codex 命令行。")
     proc = subprocess.Popen(

@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 import re
-import shutil
+import recent
 import subprocess
 import sys
 import threading
@@ -65,7 +65,7 @@ def _metadata(raw, *, rpc=False, header=False, usage=False):
 
 
 def _lookup(thread_id):
-    executable = shutil.which("codex")
+    executable = recent.codex_executable()
     if not executable:
         raise ValueError("未找到本机 Codex 命令行。")
     proc = subprocess.Popen(

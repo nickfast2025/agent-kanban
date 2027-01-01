@@ -46,9 +46,16 @@ const lite=(()=>{
  }
  function languageChanged(){
   if(draft&&data.demo){
-   if(draft.key!=='new')draft.name=choose().name;
+   if(draft.group){
+    const translated=discovery.find(data).find(g=>[...g.windows].every(([id,nums])=>
+     draft.group.windows.has(id)&&[...nums].every(n=>draft.group.windows.get(id).has(n))));
+    if(translated){
+     if(draft.name===draft.group.name)draft.name=translated.name;
+     draft.group=translated;
+    }
+   }else if(draft.key!=='new')draft.name=choose().name;
    draft.loaded.clear();
-   for(const chat of data.recent)preview(chat.id);
+   for(const chat of data.recent)if(!draft.group||draft.group.windows.has(chat.id))preview(chat.id);
   }
  }
  async function changeMode(next){
@@ -80,11 +87,76 @@ const lite=(()=>{
   const picker=data.topics.length>1?'<select data-lt-topic aria-label="'+tr('选择主题','Choose topic')+'">'+data.topics.map(x=>'<option value="'+esc(x.key)+'" '+(x===t?'selected':'')+'>'+esc(x.name)+'</option>').join('')+'</select>':'';
   const toolbar='<div class="lt-tools">'+(page==='usage'?'':picker)+(page==='topics'?control('create',tr('＋ 新建主题','＋ New topic'),'','ah-action ah-go'):'')+'</div>';
   ui('body').innerHTML='<div class="lt-wrap"><nav class="lt-nav">'+nav+(!draft?toolbar:'')+'</nav>'+
-    (draft?editor():page==='usage'?usageView():!t?welcome():page==='topics'?timeline(t):effort(t))+'</div>';
+    (draft?(draft.group?mergeEditor():editor()):page==='usage'?usageView():
+     (page==='topics'?discoveryCard():'')+(!t?welcome():page==='topics'?timeline(t):effort(t)))+'</div>';
   if(page==='usage'&&!draft&&!review.cache)loadTotals();
   return true;
  }
+ const dismissed=new Set();
+ let suggestion=null;
+ function discoveryCard(){
+  suggestion=discovery.find(data,dismissed)[0];
+  if(!suggestion)return '';
+  const n=suggestion.windows.size,name=esc(suggestion.name);
+  const message=tr(n+' 个窗口可能都在聊「'+name+'」',n+' chats may be about “'+name+'”');
+  const dest=data.topics.find(t=>t.key===suggestion.target),count=suggestion.pending;
+  const hint=dest&&count?
+   tr('还有 '+count+' 个片段可加入已有主题「'+esc(dest.name)+'」。',count+(count===1?' more turn could':' more turns could')+' join “'+esc(dest.name)+'”.'):
+   tr('建议合并到一个主题。只关联你确认的片段，原对话不变。','Group related turns in one topic. Original chats stay intact.');
+  const ids=[...suggestion.windows.keys()].slice(0,4);
+  const names=ids.map(id=>data.recent.find(c=>c.id===id).title.slice(0,24)).join(' · ');
+  const read=data.demo?'':'<small>'+tr('点开后在本机预览 ','Review locally · ')+esc(names)+'</small>';
+  return '<aside class="lt-discover">'+ico('spark')+'<div><strong>'+message+'</strong><p>'+hint+'</p>'+read+'</div>'+
+   '<div>'+control('dismiss',tr('暂不处理','Not now'),'','lt-link')+
+   control('merge',tr('查看并合并','Review & group'),'','ah-action ah-go')+'</div></aside>';
+ }
+ function linkedRefs(key){
+  const t=data.topics.find(t=>t.key===key);
+  return new Set((t?.parts||[]).flatMap(p=>p.indexes.map(i=>p.thread+':'+i)));
+ }
+ function startMerge(){
+  captionSeq++;
+  const {target:key,name,windows}=suggestion;
+  draft={key,name,group:suggestion,loaded:new Map(),chosen:new Set(),linked:linkedRefs(key),unchecked:new Set()};
+  render();
+  // Large groups stay on demand. The user can preview more chats individually.
+  for(const id of [...windows.keys()].slice(0,4))preview(id);
+ }
+ function mergeEditor(){
+  const g=draft.group;
+  const option=(key,label)=>'<option value="'+esc(key)+'" '+(draft.key===key?'selected':'')+'>'+esc(label)+'</option>';
+  const targets=data.topics.map(t=>option(t.key,t.name)).join('')+option('new',tr('＋ 新建主题','＋ New topic'));
+  return '<section class="lt-editor lt-merge"><h2>'+tr('整理「'+esc(g.name)+'」','Group “'+esc(g.name)+'”')+'</h2>'+
+   '<p>'+tr('勾选要放在一起的片段，下面可以选已有主题或新建主题。原对话不变。','Check the turns to group. Choose an existing topic or create one below. Original chats stay intact.')+'</p>'+
+   '<div data-lt-choices>'+choices()+'</div><div class="lt-destination">'+
+   (data.topics.length?'<label>'+tr('合并到','Add to')+'<select data-lt-dest>'+targets+'</select></label>':'')+
+   (draft.key==='new'?'<label>'+tr('新主题名称','New topic name')+'<input type="text" data-lt-name maxlength="24" placeholder="'+tr('给主题起个名字','Name your topic')+'" value="'+esc(draft.name)+'"></label>':
+    control('new-target',tr('＋ 新建主题','＋ New topic'),'','lt-link'))+
+   '</div><div class="lt-footer">'+control('cancel',tr('取消','Cancel'),'','ah-action')+
+   control('save',saveLabel(),'','ah-action ah-go',canSave()?'':'disabled')+'</div></section>';
+ }
+ function countChosen(){
+  return [...draft.chosen].filter(ref=>!draft.linked.has(ref)).length;
+ }
+ function canSave(){
+  return countChosen()>0&&![...draft.loaded.values()].includes(null)&&(draft.key!=='new'||!!draft.name.trim());
+ }
+ function syncSave(){
+  const button=el.querySelector('[data-lite=save]');
+  if(button&&draft){
+   button.textContent=saveLabel();
+   button.disabled=!canSave();
+  }
+ }
  function welcome(){
+  if(data.codexProblem){
+   const missing=data.codexProblem==='missing';
+   return '<div class="lt-empty"><h2>'+tr('还没读到 Codex 对话','Could not load Codex chats')+'</h2><p>'+
+    (missing?tr('没有找到 Codex。请先安装或更新 Codex 桌面版，或安装 Codex CLI，再重新双击 Start-Local.cmd。',
+     'Codex was not found. Install or update Codex desktop or install the Codex CLI, then reopen Start-Local.cmd.'):
+     tr('请先在这台电脑上打开 Codex，确认已登录并能看到聊天记录，然后点「刷新」。',
+     'Open Codex on this computer. Check that you are signed in and can see your chats, then select Refresh.'))+'</p></div>';
+  }
   return '<div class="lt-empty">'+ico('book')+'<h2>'+tr('把几个窗口里的同一件事放到一起','Bring one topic together across chats')+'</h2><p>'+
    tr('比如新建「成都旅行」，从不同窗口选出机票、景点和酒店。随时点开原文，聊天记录保持不变。','Create “Chengdu trip” and link flights, sights and hotels from different chats. You can always go back to the original.')+'</p>'+
    (data.recent.length?control('create',tr('创建第一个主题','Create my first topic'),'','ah-action ah-go'):meta(tr('暂时没有最近对话。请先在 Codex 聊几句，再点刷新。','No recent chats yet. Start a Codex chat, then refresh.')))+'</div>';
@@ -94,8 +166,10 @@ const lite=(()=>{
   const rows=data.stories[t.key]||[],trip=data.demo&&t.key==='custom:trip';
   const count='<small>'+countText(topicUsage(t,data.reports))+'</small>',name='<h2>'+esc(t.name)+'</h2>';
   const append=control('append',ico('go')+tr(' 添加对话片段',' Link more turns'),'','ah-action');
-  const panel=trip?'<div class="lt-trip"><div>'+name+count+'</div>'+append+'</div>'+sampleTripCards(rows,control):
-   '<div class="lt-hero"><div>'+count+name+append+'</div></div>';
+  const history=control('page',ico('chart')+tr(' 换挡历史',' Effort history'),'effort','ah-action');
+  const buttons='<div class="lt-tools">'+history+append+'</div>';
+  const panel=trip?'<div class="lt-trip"><div>'+name+count+'</div>'+buttons+'</div>'+sampleTripCards(rows,control):
+   '<div class="lt-hero"><div>'+count+name+buttons+'</div></div>';
   const read=!data.demo&&t.parts.some(p=>p.id)?control('prompts',captionTopic===t.key&&captions.size?tr('收起提问','Hide prompts'):tr('显示提问','Show prompts'),'','lt-link'):'';
   const header='<div class="lt-line"><h3>'+tr('对话时间线','Timeline')+'</h3>'+read+'<span>'+tr('按时间排列 · 点击查看原文','Oldest first · Select a turn to read it')+'</span></div>';
   const entries=rows.map((r,i)=>{
@@ -157,10 +231,11 @@ const lite=(()=>{
   }
   const target=storyEfforts[storyEfforts.indexOf(base)+delta]||base;
   const headline=!base?tr('暂时没有档位记录','No effort recorded yet'):
-   (target===base?tr('建议保持','Keep '):tr('下次试试','Next time try '))+name(target);
+   (target===base?tr('→ 保持 ','→ Keep '):delta<0?tr('↓ 下次降到 ','↓ Try lower · '):tr('↑ 下次升到 ','↑ Try higher · '))+name(target);
   const options=storyEfforts.map(k=>'<option value="'+k+'" '+((tried||trial?.effort||known)===k?'selected':'')+'>'+name(k)+'</option>').join('');
   const votes=[['low',tr('不够好','Too shallow')],['ok',tr('刚刚好','Just right')],['high',tr('还能再省','Try less')]];
   return (base?taskMenu:'')+'<div class="lt-advice"><small>'+esc(t.name)+' · '+(trial?tr('上次试用','Last tried'):tr('最近一轮','Last linked turn'))+' '+(base?name(base):'—')+'</small><h2>'+headline+'</h2><p>'+esc(base?why:tr('可以在下方记录实际试过的档位。','You can rate a setting you tried below.'))+'</p></div>'+
+   shiftPanel.lite(t.key)+
    '<details class="lt-help"><summary>'+tr('怎么换挡？','How do I change effort?')+'</summary>'+tr('回到 Codex，在输入框附近打开模型或推理强度菜单，选择可用档位。这里只给建议，不会修改你的设置。','In Codex, open the model or reasoning menu near the prompt and choose an available level. This board never changes your settings.')+'</details>'+
    '<div class="lt-rating"><h3>'+tr('换挡后，回答怎么样？','How was the answer after switching?')+'</h3><label>'+tr('实际试过的档位','Level you tried')+' <select data-lt-level><option value="">'+tr('请选择','Select')+'</option>'+options+'</select></label>'+
    '<div class="lt-votes">'+votes.map(([v,name])=>control('vote',name,v,'ah-action',selected(trial?.vote===v&&(!tried||trial.effort===tried)))).join('')+'</div>'+
@@ -190,8 +265,7 @@ const lite=(()=>{
  function startEditor(add){
   captionSeq++;
   const t=add?choose():null;
-  draft={key:t?.key||'new',name:t?.name||'',loaded:new Map(),chosen:new Set(),linked:new Set()};
-  for(const p of t?.parts||[])for(const i of p.indexes)draft.linked.add(p.thread+':'+i);
+  draft={key:t?.key||'new',name:t?.name||'',loaded:new Map(),chosen:new Set(),linked:linkedRefs(t?.key)};
   if(data.demo)for(const c of data.recent)preview(c.id);
   render();
   ui('body').querySelector('[data-lt-name]')?.focus();
@@ -203,8 +277,16 @@ const lite=(()=>{
   updateChoices();
   try{
    const {turns}=await request('lite_preview',id);
+   if(draft!==current)return;
    current.loaded.set(id,turns);
-  }catch{current.loaded.delete(id);notice(tr('读取失败，请重试。','Could not read this chat. Retry.'))}
+   if(current.group){
+    const indexes=current.group.windows.get(id);
+    for(const row of turns){
+     const ref=id+':'+row.index;
+     if(indexes.has(row.index)&&!current.unchecked.has(ref))current.chosen.add(ref);
+    }
+   }
+  }catch{if(draft!==current)return;current.loaded.delete(id);notice(tr('读取失败，请重试。','Could not read this chat. Retry.'))}
   if(draft===current)updateChoices();
  }
  function editor(){
@@ -216,10 +298,14 @@ const lite=(()=>{
    '<div data-lt-choices>'+choices()+'</div><div class="lt-footer">'+control('cancel',tr('取消','Cancel'),'','ah-action')+
    control('save',saveLabel(),'','ah-action ah-go')+'</div></section>';
  }
- function saveLabel(){return tr('添加所选片段','Link selected turns')+' ('+draft.chosen.size+')'}
+ function saveLabel(){
+  const label=!draft.group?tr('添加所选片段','Link selected turns'):
+   draft.key==='new'?tr('创建并添加','Create & add'):tr('确认添加','Confirm');
+  return label+' ('+countChosen()+')';
+ }
  function updateChoices(){
   const box=el.querySelector('[data-lt-choices]');
-  if(box&&draft)box.innerHTML=choices();
+  if(box&&draft){box.innerHTML=choices();syncSave()}
  }
  function choices(){
   const terms=draft.name.toLowerCase().match(/[a-z0-9]{2,}|[\u3400-\u9fff]+/g)||[];
@@ -229,26 +315,29 @@ const lite=(()=>{
    tokens.push('机票','航班','酒店','住宿','景点','行程','旅行','旅游','flight','hotel','itinerary','sightseeing');
   }
   const match=text=>tokens.some(v=>String(text||'').toLowerCase().includes(v));
-  const chats=data.recent.map(c=>{
+  const chats=data.recent.filter(c=>!draft.group||draft.group.windows.has(c.id)).map(c=>{
    const turns=draft.loaded.get(c.id);
-   const suggested=match(c.title)||turns?.some(t=>match(t.text))||Object.values(data.reports[c.id]?.topicHints||{}).some(match);
-   return {c,turns,suggested:!!suggested};
+   const suggested=draft.group||match(c.title)||turns?.some(t=>match(t.text))||Object.values(data.reports[c.id]?.topicHints||{}).some(match);
+   const indexes=draft.group?.windows.get(c.id);
+   const matches=indexes?.size?turns?.filter(r=>indexes.has(r.index)):draft.group?
+    turns?.slice().sort((a,b)=>Number(discovery.mentions(b.text,draft.group.name))-Number(discovery.mentions(a.text,draft.group.name))):turns;
+   return {c,turns:matches??turns,suggested:!!suggested};
   }).sort((a,b)=>Number(b.suggested)-Number(a.suggested));
   return chats.map(({c,turns,suggested})=>{
    const action=turns===undefined?control('preview',tr('查看片段','Preview'),c.id,'lt-link'):
     turns===null?tr('读取中…','Loading…'):'';
    return '<div class="lt-choice"><div class="lt-line"><strong>'+esc(c.title)+'</strong>'+
-    (suggested?'<small>'+tr('可能相关','Suggested')+'</small>':'')+action+'</div>'+
+    (suggested&&!draft.group?'<small>'+tr('可能相关','Suggested')+'</small>':'')+action+'</div>'+
     (turns?.map(t=>{
      const ref=c.id+':'+t.index,exists=draft.linked.has(ref);
      return '<label><input type="checkbox" data-lt-check value="'+esc(ref)+'" '+(exists?'disabled checked':draft.chosen.has(ref)?'checked':'')+'><span>'+
        esc(t.text||tr('第 '+t.index+' 轮','Turn '+t.index))+'</span>'+
-       (exists?small(tr('已关联','Linked')):match(t.text)?small(tr('匹配','Match')):'')+'</label>';
+       (exists?small(tr('已关联','Linked')):(draft.group?discovery.mentions(t.text,draft.group.name):match(t.text))?small(tr('匹配','Match')):'')+'</label>';
     }).join('')??'')+(turns?.length===0?meta(tr('暂无完整对话','No completed turns')):'')+'</div>';
   }).join('')||empty(tr('没有最近对话。','No recent chats.'));
  }
  async function save(){
-  const name=draft.name.trim();
+  const name=draft.key==='new'?draft.name.trim():data.topics.find(t=>t.key===draft.key)?.name;
   if(draft.key==='new'&&(!/^[\p{L}\p{N}_][\p{L}\p{N}_ +.-]{0,23}$/u.test(name)||/^(?:__proto__$|constructor$|prototype$|sk-|ghp_|github_pat_|akia|aiza)/i.test(name))){
    notice(tr('请用 1 到 24 个字命名，可以包含空格。','Use 1–24 letters or numbers. Spaces are allowed.'));return;
   }
@@ -258,7 +347,7 @@ const lite=(()=>{
   const parts=[];
   for(const [id,turns] of draft.loaded){
    for(const row of turns||[]){
-    if(!draft.chosen.has(id+':'+row.index))continue;
+    if(!draft.chosen.has(id+':'+row.index)||draft.linked.has(id+':'+row.index))continue;
     const prev=parts.at(-1);
     if(prev?.thread===id&&prev.last+1===row.index&&row.index-prev.first<100)prev.last++;
     else parts.push({thread:id,first:row.index,last:row.index});
@@ -273,12 +362,14 @@ const lite=(()=>{
    captionTopic=topicKey;
    for(const [thread,turns] of draft.loaded)rememberCaptions(choose(),thread,turns);
   }
+  if(draft.group)dismissed.add(draft.group.key);
   draft=null;tried='';render();
   notice(tr('已添加，原对话保持不变。','Linked. The original chats are unchanged.'));
  }
  el.addEventListener('input',e=>{
   if(!e.target.matches('[data-lt-name]'))return;
-  draft.name=e.target.value;updateChoices();
+  draft.name=e.target.value;
+  if(!draft.group)updateChoices();else syncSave();
  });
  el.addEventListener('change',e=>{
   const field=e.target;
@@ -288,17 +379,28 @@ const lite=(()=>{
    tried=field.value;
    for(const b of el.querySelectorAll('.lt-votes button'))b.setAttribute('aria-pressed',String(choose().trial?.effort===tried&&choose().trial?.vote===b.dataset.value));
   }
+  if(field.matches('[data-lt-dest]'))setDestination(field.value);
   if(field.matches('[data-lt-check]')){
    draft.chosen[field.checked?'add':'delete'](field.value);
-   el.querySelector('[data-lite=save]').textContent=saveLabel();
+   if(draft.group)draft.unchecked[field.checked?'delete':'add'](field.value);
+   syncSave();
   }
  });
+ function setDestination(key){
+  draft.key=key;draft.linked=linkedRefs(key);
+  if(key==='new'&&data.topics.some(t=>t.name.toLowerCase()===draft.name.toLowerCase()))draft.name='';
+  render();
+  el.querySelector('[data-lt-name]')?.select();
+ }
  el.addEventListener('click',async e=>{
   const b=e.target.closest('[data-lite]');
   if(!b||busy||saving)return;
   const {lite:op,value}=b.dataset;
   notice();
   if(op==='mode')return changeMode(value);
+  if(op==='merge')return startMerge();
+  if(op==='new-target')return setDestination('new');
+  if(op==='dismiss'){dismissed.add(suggestion.key);render();return}
   if(op==='create'||op==='append')return startEditor(op==='append');
   if(op==='preview')return preview(value);
   if(op==='prompts'){

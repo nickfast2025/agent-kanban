@@ -34,7 +34,7 @@ const shiftPanel=(()=>{
    choice('clear',reason?tr('清除标记','Clear reason'):tr('标记原因','Add reason'),reason||'clear')+
    Object.entries(reasons()).map(([value,label])=>choice(value,label,reason)).join('')+'</select>';
  }
- function graph(history,selected,colors){
+ function graph(history,selected,colors,compact=false){
   const {points}=history,n=points.length;
   const levels=SHIFT_LEVELS.filter(v=>['low','medium','high','xhigh'].includes(v)||points.some(p=>p.known&&p.effort===v)).reverse();
   const x=i=>n===1?50:100*i/(n-1),y=p=>100*levels.indexOf(p.effort)/(levels.length-1);
@@ -42,7 +42,8 @@ const shiftPanel=(()=>{
   const tickCount=Math.min(5,n),ticks=[];
   for(let i=0;i<tickCount;i++){
    const j=tickCount===1?0:Math.round((n-1)*i/(tickCount-1));
-   const task=n<=5&&points[j].task?' <em>'+esc(uiText(points[j].task))+'</em>':'';
+   const label=compact?pointLabel(points[j]):(points[j].task&&uiText(points[j].task));
+   const task=n<=5&&label?' <em>'+esc(label)+'</em>':'';
    ticks.push('<span style="left:'+x(j)+'%">'+(j+1)+task+'</span>');
   }
   const paths=[],markers=[];
@@ -80,7 +81,7 @@ const shiftPanel=(()=>{
   if(s.points.every(p=>p.thread===a.thread)&&b.index-a.index+1===s.points.length)return turnText(a.index,b.index);
   return usageTurns(s.points.length)+' · '+usageChats(new Set(s.points.map(p=>p.thread)).size);
  }
- function table(h,stage,unit,colors){
+ function table(h,stage,unit,colors,compact=false){
   const rows=h.stages,start=Math.floor(stage/pageSize)*pageSize;
   const pager=rows.length<=pageSize?'':'<div class="sh-pages">'+btn('shift-to',ico('left'),'','data-offset="'+(start-1)+'" aria-label="'+tr('上一组阶段','Previous stages')+'"'+(start?'':' disabled'))+
    (1+Math.floor(stage/pageSize))+' / '+Math.ceil(rows.length/pageSize)+
@@ -96,7 +97,7 @@ const shiftPanel=(()=>{
    return '<div class="sh-row'+(i===stage?' sh-on':'')+'"><button type="button" data-op="shift-to" data-offset="'+i+'"'+tmSelected(i===stage)+'>'+
     '<span><b style="color:'+(colors.get(s.model)||'var(--ah-sub)')+'">'+(i+1)+'　'+action+'</b>　'+esc(label)+'</span>'+
     '<small>'+esc([source,stageText(s),tasks.slice(0,2).join(' / ')].filter(Boolean).join(' · '))+(tasks.length>2?' …':'')+'</small>'+
-    '<strong>'+tokenText(s,unit)+'</strong></button>'+reasonControl(s,i)+'</div>';
+    '<strong>'+tokenText(s,unit)+'</strong></button>'+(compact?'':reasonControl(s,i))+'</div>';
   }).join('');
   const s=rows[stage];
   return '<div class="sh-head"><strong>'+tr('阶段用量','Usage by stage')+'</strong>'+pager+
@@ -105,7 +106,32 @@ const shiftPanel=(()=>{
     tr('未缓存输入 '+num(s.inputs)+'　输出 '+num(s.output)+'　缓存 '+num(s.cached),
        'Uncached input '+num(s.inputs)+' · Output '+num(s.output)+' · Cache '+num(s.cached)):tr('暂无完整读数','No complete readings'))+'</div>';
  }
- function body(key,selectable,unit,h,selected){
+ function pointLabel(p){
+  return data.reports[p.thread]?.examples?.[p.index]?.phase||uiText(p.task)||p.title;
+ }
+ function liteBody(h,selected,colors,legend,gap){
+  const r=shiftResults(h,data.checkup),p=h.points[selected];
+  const stat=(title,n)=>'<div><small>'+title+'</small><b>'+n+'</b></div>';
+  const stats=stat(tr('已结束的对话轮次','Completed turns'),r.completed)+
+   stat(tr('降档次数','Decreases'),r.down)+stat(tr('降后重新升档','Raised again'),r.back)+
+   stat(tr('总 Token · 含缓存','Tokens incl. cache'),tokenText(h,'total'));
+  const outcomes=r.assessed?tr('降档后一次完成 '+r.first+' 次（已评价 '+r.assessed+' 次）。',
+   'First-pass successes after lowering effort · '+r.first+' of '+r.assessed+' rated.'):
+   r.down?tr('降档后的首轮还没有结果评价。','No outcome ratings yet for the first turn after a decrease.'):'';
+  const source=[p.title!==pointLabel(p)&&p.title,turnText(p.index,p.index),p.ended_at&&when(p.ended_at)].filter(Boolean).join(' · ');
+  const picked='<div class="sh-pick" aria-live="polite"><div><strong>'+esc(pointLabel(p))+'</strong> · '+esc(levelName(p))+'</div>'+
+   '<b>'+tokenText(p,'total')+' Token</b><small>'+esc(source)+'</small></div>';
+  const details=tr('连续使用同一模型和档位算一个阶段。只统计同一模型降档后首次调高的次数。跨窗口的档位变化不代表返工，对话结束也不代表任务验收成功。',
+   'Consecutive turns at the same model and level form one stage. Raised again counts the first increase after a decrease on the same model. Changes across chats do not imply rework. Completed turns do not prove success.');
+  return '<div class="sh-head"><strong class="sh-title">'+tr('换挡历史','Effort history')+'</strong><div class="sh-line">'+legend+'</div></div>'+
+   '<div class="lt-stats">'+stats+'</div>'+
+   (colors.size?graph(h,selected,colors,true)+picked:meta(tr('档位记录不足，暂时无法绘图。','No effort levels to plot yet.')))+
+   '<div class="sh-caption">'+esc(outcomes+' '+gap+' '+(colors.size?tr('点折线看每一轮。','Select a point to see its turn.'):'')+
+   (h.missing?tr(' * 有 '+h.missing+' 轮缺少用量，未计入。',' * Missing usage excluded for '+h.missing+' turns.'):'') )+'</div>'+
+   '<details class="sh-explain"><summary>'+tr('分阶段看用量','Usage by stage')+'</summary>'+
+   table(h,p.stage,'total',colors,true)+meta(details)+'</details>';
+ }
+ function body(key,selectable,unit,h,selected,compact){
   const {points,switches,unordered}=h;
   const scope=selectable?picker(key):'';
   const heading='<div class="sh-head"><strong class="sh-title">'+tr('换挡轨迹','Shift history')+'</strong>'+scope;
@@ -121,6 +147,7 @@ const shiftPanel=(()=>{
    key.startsWith('chat:')?tr('按窗口内轮次排列。','In chat order.'):tr('只看该主题已关联的轮次。','Linked turns in this topic only.');
   const gap=grouped?'':points.some(q=>q.untimed)?tr('没有结束时间的进行中和中断轮次单列在末尾。','Open and interrupted turns without an end time appear separately at the end.'):unordered?tr('部分时间缺失或重叠，顺序不明处断开。','Missing or tied times break the line.'):
    points.slice(1).some(q=>q.breakBefore)?tr('缺失、中断或配置不明处断开。','Interrupted or unknown turns break the line.'):'';
+  if(compact)return liteBody(h,selected,colors,legend,grouped?description:gap);
   const totals=tr('配置变化 '+switches+' 次',switches+(switches===1?' change':' changes'));
   const note=tr('横轴为轮次顺序，点折线查看任务。','Points follow the selected turns. Select a point to inspect it.');
   const tasks=describe(p);
@@ -136,16 +163,18 @@ const shiftPanel=(()=>{
    meta(tr('连续相同的模型和档位归为一段，切回原档另起一段。跨窗口的变化只表示配置不同，不能确定后台路由或换挡动机。原因由你标在新阶段第一轮，所有视图共用，不影响建议。','Consecutive turns with the same model and effort form a stage. Returning starts a new stage. A change across chats only reflects settings. It cannot prove routing or intent. Reasons are optional notes on the first turn of a new stage, shared across views. They do not change advice.'))+
    meta(tr('默认合计为未缓存输入、输出和缓存输入之和。阶段只统计有完整用量的已结束轮次，可能与窗口累计值不同。','Totals include uncached input, output and cached input by default. Only completed turns with full readings count, so chat totals can differ.'))+'</details>';
  }
- function renderPanel(key,selectable=false,unit='total',index){
+ function renderPanel(key,selectable=false,unit='total',index,compact=false){
   const h=shiftHistory(data.reports,scopeOf(key));
   if(!selectable&&!h.points.length)return '';
   const lastTimed=h.points.findLastIndex(p=>!p.untimed);
   const selected=index??(lastTimed<0?h.points.length-1:lastTimed);
-  return '<section class="sh-panel" data-shift="'+esc(key)+'" data-pick="'+selected+'" data-mode="'+unit+'">'+body(key,selectable,unit,h,selected)+'</section>';
+  return '<section class="sh-panel'+(compact?' lt-history':'')+'" data-shift="'+esc(key)+'" data-pick="'+selected+'" data-mode="'+unit+'">'+body(key,selectable,unit,h,selected,compact)+'</section>';
  }
  function redraw(box,key,unit,i,focus){
   const host=box.parentNode;
-  box.outerHTML=renderPanel(key,!!box.querySelector('[data-shift-filter]'),unit,i);
+  const compact=box.classList.contains('lt-history'),expanded=compact&&box.querySelector('details[open]');
+  box.outerHTML=renderPanel(key,!!box.querySelector('[data-shift-filter]'),unit,i,compact);
+  if(expanded)host.querySelector('.lt-history details').open=true;
   if(focus)host.querySelector(focus)?.focus({preventScroll:true});
  }
  function jump(box,offset,focus){
@@ -181,7 +210,7 @@ const shiftPanel=(()=>{
   if(box.isConnected)redraw(box,key,mode,Number(pick),'[data-shift-reason="'+t.dataset.shiftReason+'"]');
   if(ok)notice(data.demo?tr('已更新模拟标记，刷新后还原。','Demo updated until reload.'):tr('已更新本机标记。','Local note updated.'));
  });
- return {render:renderPanel,action:(_,b)=>{
+ return {render:renderPanel,lite:key=>renderPanel(key,false,'total',undefined,true),action:(_,b)=>{
   const i=Number(b.dataset.offset);
   jump(b.closest('[data-shift]'),h=>h.points.indexOf(h.stages[i].first),'button[data-offset="'+i+'"][aria-pressed]');
  }};

@@ -2,9 +2,9 @@
 
 [简体中文](README.zh-CN.md) · English · **v0.15.0** · [MIT License](LICENSE)
 
-**Three Codex chats for one trip to Chengdu. What time was hotel check-in?**
+**When should Codex think harder? Where did you leave off?**
 
-Open **Chengdu trip** in Agent Kanban and select **Chat C · Hotel**. The original reply says “Check-in starts at 2 PM. You can leave your bags at the hotel if you arrive early.” Your flight and panda visit are on the same timeline.
+Agent Kanban helps you choose reasoning effort in Codex and follow one topic across chats. Open **Effort history** to see the setting and token use for each turn. In **My topics**, review suggested matches and choose which turns belong together. You decide when to switch.
 
 [Try Lite](https://nickfast2025.github.io/agent-kanban/?lang=en&mode=lite) · [Try Pro](https://nickfast2025.github.io/agent-kanban/?lang=en&mode=pro) · [Download the project](https://github.com/nickfast2025/agent-kanban/archive/refs/heads/main.zip)
 
@@ -18,7 +18,9 @@ Unzip the project and open **demo.html**. The demo needs no installation, login 
 2. **Effort advice** — Try **Plan with constraints** to coordinate flights, check-in and the panda visit. Choose **Make a list** for a simple checklist. Set the reasoning effort in Codex yourself. Then choose the level you tried and rate the result. Your rating informs the next suggestion for this topic. You can undo it.
 3. **Token usage** — Tokens measure how much content the AI processes. The three chats total **25,100** tokens. Linking the luggage question changes the trip from **23,010** to **24,400** tokens. The overall total stays put. Each turn counts once per topic. Topics can overlap.
 
-To start from scratch, choose **New topic** and type “Chengdu itinerary”. The board suggests matches using titles, loaded turns and keywords. Pick turns from several chats and confirm them together.
+**Effort history** — Select this button beside a topic. Pick a point for the original chat, turn and tokens. Expand **Usage by stage** for totals. The first three demo turns go from high to medium and back to high. A first-pass success requires an explicit rating on the first turn after a decrease. Returning to higher effort across chats can simply reflect a different task. It does not establish a retry or cost savings.
+
+**Cross-chat suggestions** — **My topics** looks for shared subjects in recent titles and already loaded topic labels. Select **Review & group** to preview up to four suggested chats locally. Title-only matches require manual selection. Choose an existing topic or **New topic** below the turns, then confirm. The original chats stay intact. You can also start with **New topic** at any time.
 
 ## One installation, two views
 
@@ -71,11 +73,11 @@ You can mark a change as **quota**, **task difficulty** or **other**. The local 
 
 ## Use your own Codex history
 
-Extract the full project. On Windows, the tested platform, you need Python 3.10 or later and a working local `codex` command with accessible history. No plugin installation is required.
+On Windows, install Python 3.10 or later and check that Codex can show your local chats. Extract the full project and double-click **Start-Local.cmd**. Keep the terminal open while you use the board in your browser. No plugin installation or manual commands are required. The board looks for `codex` on PATH first, then checks the installed Windows Codex desktop package for its bundled CLI.
 
 ### Codex CLI integration
 
-In a terminal, run `codex --version`. If it prints a version, open **Start-Local.cmd** and select **New topic**. Enter a name, click **Preview** to load a chat locally, check the turns you need and select **Link selected turns**. In Pro, start with **Find chats**.
+Select **New topic**. Enter a name, click **Preview** to load a chat locally, check the turns you need and select **Link selected turns**. In Pro, start with **Find chats**. If the board cannot find Codex, update the desktop app or install the CLI and reopen the launcher. Use `codex --version` only to check a separate CLI installation.
 
 The board starts the Codex App Server (`codex app-server --stdio`) for you. It lists chats with `thread/list` and uses `thread/read` to locate the selected chat’s local history. The board suggests reasoning effort levels without changing your Codex settings.
 
